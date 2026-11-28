@@ -271,7 +271,7 @@ function LabPanel({ lab, allLabs, classId, busy, updateLab, onReload, handleBank
             <div><dt>Minh chứng</dt><dd>{lab.evidence}</dd></div>
           </dl>
         </details>
-        <Link className="curriculum-lab-link" to={`/classes/${classId}/labs/${lab.id}/questions`}>Ngân hàng Lab Test →</Link>
+        <Link className="curriculum-lab-link" to={`/classes/${classId}/labs/${lab.id}/questions`}>Ngân hàng Lab Test</Link>
       </div>
       <div className="curriculum-prereq-row" role="group" aria-label={`Lab tiên quyết cho Lab ${lab.id}`}>
         <span className="curriculum-prereq-label">Tiên quyết:</span>

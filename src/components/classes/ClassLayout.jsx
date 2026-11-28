@@ -49,7 +49,6 @@ export default function ClassLayout() {
         </div>
         <Link className="curriculum-launch-btn" to={`/classes/${classId}/learn`}>
           Mở chương trình học
-          <span className="curriculum-launch-arrow" aria-hidden="true">→</span>
         </Link>
       </nav>
       <Outlet context={{ classroom: data, reloadClass: reload }} />

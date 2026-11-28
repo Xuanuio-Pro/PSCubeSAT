@@ -76,7 +76,7 @@ export default function ClassesPage() {
               {item.description && <p className="class-card-desc">{item.description}</p>}
               <div className="class-card-foot">
                 <Link className="class-card-sub" to={`/classes/${item.id}/learn`}>Mở bài học</Link>
-                <Link className="class-card-cta" to={`/classes/${item.id}`}>{item.can_manage ? 'Quản lý →' : 'Vào lớp →'}</Link>
+                <Link className="class-card-cta" to={`/classes/${item.id}`}>{item.can_manage ? 'Quản lý' : 'Vào lớp'}</Link>
               </div>
             </article>
           ))}

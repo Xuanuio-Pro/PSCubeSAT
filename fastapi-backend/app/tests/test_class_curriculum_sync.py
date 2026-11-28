@@ -890,7 +890,7 @@ class Lab1SyllabusAndSyncTests(unittest.IsolatedAsyncioTestCase):
         )
         doc21 = next(x for x in refreshed["labs"][2]["lessons"] if x["id"] == "document-2-1")
         self.assertNotIn("markdown", doc21["params"])
-        self.assertTrue(doc21["content"]["markdown"].startswith("# Doc 2.1:"))
+        self.assertTrue(doc21["content"]["markdown"].startswith("# Lab 2: Doc 2.1"))
         sum0 = next(x for x in refreshed["labs"][0]["lessons"] if x["id"] == "summary-0")
         self.assertEqual(sum0["content"]["markdown"], "Tổng kết riêng của lớp")
 

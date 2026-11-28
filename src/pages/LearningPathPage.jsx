@@ -53,7 +53,7 @@ export default function LearningPathPage() {
       </div>
       {data.continue_lesson_id ? (
         <Link className="path-continue-btn" to={`/classes/${classId}/learn?lesson=${encodeURIComponent(data.continue_lesson_id)}`}>
-          Tiếp tục học →
+          Tiếp tục học
         </Link>
       ) : (
         <span className="path-summary-status">
@@ -89,7 +89,7 @@ export default function LearningPathPage() {
                     to={`/classes/${classId}/learn?lesson=${encodeURIComponent(lab.lessons.find(item => item.access === 'available')?.id || lab.lessons[0]?.id || '')}`}
                     onClick={event => event.stopPropagation()}
                   >
-                    {lab.completed ? 'Ôn lại' : 'Mở lab →'}
+                    {lab.completed ? 'Ôn lại' : 'Mở lab'}
                   </Link>
                 </>
               )}
@@ -115,13 +115,11 @@ export default function LearningPathPage() {
                   {TYPE_LABELS[lesson.type] && (
                     <span className={`curriculum-type is-${lesson.type}`}>{TYPE_LABELS[lesson.type]}</span>
                   )}
-                  <span className="path-lesson-tail">
-                    {isPending ? (
+                  {isPending && (
+                    <span className="path-lesson-tail">
                       <span className="path-lesson-pill is-pending"><ClockIcon /> Chờ chấm</span>
-                    ) : lesson.access !== 'locked' ? (
-                      <span className="path-lesson-arrow" aria-hidden="true">→</span>
-                    ) : null}
-                  </span>
+                    </span>
+                  )}
                 </>
               );
               return (
