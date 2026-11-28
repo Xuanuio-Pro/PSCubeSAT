@@ -1120,12 +1120,61 @@
 
 /* Tab pills like .fig-tab */
 .lms-shell:not(.is-learning-shell) .lms-nav {
-  background: var(--fig-card); border: 0.3px solid var(--fig-navy); border-radius: 999px;
-  box-shadow: var(--fig-shadow); backdrop-filter: blur(8px);
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 16px;
+  background: var(--fig-card);
+  border: 1px solid rgba(9, 65, 116, 0.12);
+  border-radius: 14px;
+  box-shadow: var(--fig-shadow);
+  backdrop-filter: blur(8px);
 }
-.lms-shell:not(.is-learning-shell) .lms-nav a { border-radius: 999px; color: var(--fig-navy); font-weight: 700; }
+.lms-shell:not(.is-learning-shell) .lms-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 15px;
+  border-radius: 10px;
+  color: var(--fig-navy);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lms-shell:not(.is-learning-shell) .lms-nav a svg { flex: none; transition: transform var(--transition-fast); }
 .lms-shell:not(.is-learning-shell) .lms-nav a:hover { background: rgba(9, 65, 116, 0.08); color: var(--fig-navy); }
-.lms-shell:not(.is-learning-shell) .lms-nav a.active { background: var(--fig-gradient); color: #fff; box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25); }
+.lms-shell:not(.is-learning-shell) .lms-nav a.active {
+  background: var(--fig-gradient);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(28, 124, 175, 0.22);
+}
+.lms-shell:not(.is-learning-shell) .lms-nav.is-single {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+.lms-shell:not(.is-learning-shell) .lms-nav.is-single a {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--fig-gradient);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(28, 124, 175, 0.24);
+}
+.lms-shell:not(.is-learning-shell) .lms-nav.is-single a:hover {
+  background: var(--fig-gradient);
+  color: #fff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(28, 124, 175, 0.3);
+}
+.lms-shell:not(.is-learning-shell) .lms-nav.is-single a:hover .lms-nav-back-icon {
+  transform: translateX(-2px);
+}
 
 /* Cards: heading, panels, class rows, curriculum blocks, report summary */
 .lms-shell:not(.is-learning-shell) .lms-heading,
@@ -1754,12 +1803,18 @@ body:has(.lms-shell:not(.is-learning-shell)) {
 
 .curriculum-type {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
   padding: 2px 9px;
   border-radius: 999px;
   background: rgba(9, 65, 116, 0.09);
   color: var(--fig-navy);
   font-size: 0.72rem;
   font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .curriculum-type.is-quiz,
@@ -2228,10 +2283,11 @@ a.path-lesson-row:hover {
 }
 
 .path-lesson-tail {
-  margin-left: auto;
   flex: none;
+  min-width: 20px;
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .path-lesson-pill {
