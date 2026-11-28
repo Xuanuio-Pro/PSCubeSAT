@@ -24,14 +24,14 @@ DEFAULT_BANK_FILENAME = "default-question-bank.csv"
 DEFAULT_POLICIES = {
     "quiz": {
         "num_questions": 5,
-        "pass_score": 4,
+        "pass_score": 3,
         "time_limit_minutes": 10,
         "max_attempts": None,
         "cooldown_minutes": 0,
     },
     "labtest": {
-        "num_questions": 20,
-        "pass_score": 16,
+        "num_questions": 10,
+        "pass_score": 8,
         "time_limit_minutes": 20,
         "max_attempts": 5,
         "cooldown_minutes": 30,

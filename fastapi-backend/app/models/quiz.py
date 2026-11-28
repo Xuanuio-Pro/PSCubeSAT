@@ -85,7 +85,7 @@ class QuizPolicy(Base):
     revision: Mapped[int] = mapped_column(Integer, server_default="1")
     num_questions: Mapped[int] = mapped_column(Integer, server_default="5")
     time_limit_minutes: Mapped[int] = mapped_column(Integer, server_default="10")
-    pass_score: Mapped[int] = mapped_column(Integer, server_default="4")
+    pass_score: Mapped[int] = mapped_column(Integer, server_default="3")
     max_attempts: Mapped[int | None] = mapped_column(Integer, nullable=True)
     cooldown_minutes: Mapped[int] = mapped_column(Integer, server_default="0")
     score_rule: Mapped[str] = mapped_column(Text, server_default="highest")

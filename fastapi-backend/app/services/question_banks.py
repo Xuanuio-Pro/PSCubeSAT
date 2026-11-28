@@ -503,10 +503,11 @@ async def refresh_default_banks_for_class(
                 updated_policies += 1
             else:
                 sig = (policy.num_questions, policy.pass_score, policy.time_limit_minutes)
-                is_legacy_quiz_policy = kind == "quiz" and sig == (3, 2, 10)
+                is_legacy_quiz_policy = kind == "quiz" and sig in {(3, 2, 10), (5, 4, 10)}
                 is_legacy_labtest_policy = kind == "labtest" and sig in {
                     (10, 8, 15),
                     (5, 4, 10),
+                    (20, 16, 20),
                 }
                 if is_legacy_quiz_policy or is_legacy_labtest_policy:
                     policy.num_questions = target_policy["num_questions"]

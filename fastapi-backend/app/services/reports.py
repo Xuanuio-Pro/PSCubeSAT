@@ -101,6 +101,12 @@ async def class_report(db, access):
     pending = {}
     for item in await pending_submissions(db, access):
         pending[item["membership_id"]] = pending.get(item["membership_id"], 0) + 1
+    labtest_questions = {
+        lab["id"]: int(lesson.get("content", {}).get("num_questions") or 10)
+        for lab in config["labs"]
+        for lesson in lab["lessons"]
+        if lesson["type"] == "labtest"
+    }
     students = []
     for member, user in members:
         path = paths[member.id]
@@ -115,6 +121,7 @@ async def class_report(db, access):
                     "access": lab["access"],
                     "best_score": best,
                     "attempts": count,
+                    "num_questions": labtest_questions.get(lab["id"], 10),
                 }
             )
         students.append(
@@ -312,6 +319,6 @@ async def admin_dashboard(db, admin):
         "definitions": {
             "active_students": ACTIVITY_DEFINITION,
             "completion_rate": "SV đang học trong lớp đang mở có lab đạt / SV có lab đó được bật.",
-            "average_best_score": "Trung bình điểm cao nhất (trên 5) của mỗi SV đã nộp Lab Test.",
+            "average_best_score": "Trung bình điểm cao nhất của mỗi SV đã nộp Lab Test.",
         },
     }

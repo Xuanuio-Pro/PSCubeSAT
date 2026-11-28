@@ -110,7 +110,7 @@ export default function ClassReportPage() {
         {student.labs.map(lab => <td key={lab.id} className="report-lab-col">
           {lab.best_score === null
             ? <span className="report-score is-empty">—</span>
-            : <span className={`report-score${lab.completed ? ' is-done' : ''}`}>{lab.completed && <ScoreCheckIcon />}{lab.best_score}/5</span>}
+            : <span className={`report-score${lab.completed ? ' is-done' : ''}`}>{lab.completed && <ScoreCheckIcon />}{lab.best_score}/{lab.num_questions || 10}</span>}
           {lab.attempts > 0 && <span className="lms-secondary report-tries">{lab.attempts} lượt</span>}
         </td>)}
       </tr>)}</tbody>

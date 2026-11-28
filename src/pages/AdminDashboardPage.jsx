@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
                 <td><strong>Lab {lab.id}</strong></td>
                 <td>{pct === null ? '—' : <div className="report-progress"><span className="report-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span><b>{percent(lab.completion_rate)}</b></div>}</td>
                 <td className="report-num">{lab.completed_students}/{lab.eligible_students}</td>
-                <td><span className={`report-score${lab.average_best_score === null ? ' is-empty' : ''}`}>{lab.average_best_score === null ? '—' : `${lab.average_best_score}/5`}</span></td>
+                <td><span className={`report-score${lab.average_best_score === null ? ' is-empty' : ''}`}>{lab.average_best_score === null ? '—' : `${lab.average_best_score} điểm`}</span></td>
                 <td className="report-num">{lab.scored_students}</td>
               </tr>
             );

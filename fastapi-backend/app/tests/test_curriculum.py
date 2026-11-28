@@ -96,14 +96,14 @@ class CurriculumTests(unittest.IsolatedAsyncioTestCase):
         async def never_restricted(_db, _user):
             return False
 
-        # 1. Legacy endpoint draws 5 for quiz and 20 for labtest without leaking answers or explanations.
+        # 1. Legacy endpoint draws 5 for quiz and 10 for labtest without leaking answers or explanations.
         with patch.object(curriculum, "legacy_restricted", side_effect=never_restricted):
             summary = await self.client.get("/api/curriculum/legacy/labs/0/questions")
             self.assertEqual(summary.status_code, 200, summary.text)
             by_id = {item["lesson_id"]: item for item in summary.json()["lessons"]}
             self.assertEqual(by_id["quiz-0-1"]["num_questions"], 5)
             self.assertEqual(by_id["quiz-0-1"]["total_pool"], 110)
-            self.assertEqual(by_id["labtest-0"]["num_questions"], 20)
+            self.assertEqual(by_id["labtest-0"]["num_questions"], 10)
             self.assertEqual(by_id["labtest-0"]["total_pool"], 200)
 
             quiz_res = await self.client.get("/api/curriculum/legacy/labs/0/quiz/quiz-0-1")
@@ -111,14 +111,14 @@ class CurriculumTests(unittest.IsolatedAsyncioTestCase):
             quiz_json = quiz_res.json()
             self.assertEqual(quiz_json["num_questions"], 5)
             self.assertEqual(len(quiz_json["items"]), 5)
-            self.assertEqual(quiz_json["pass_score"], 4)
+            self.assertEqual(quiz_json["pass_score"], 3)
             self.assertNotIn("correct_choice_id", quiz_res.text)
             self.assertNotIn("explanation", quiz_res.text)
 
             lt_res = await self.client.get("/api/curriculum/legacy/labs/0/quiz/labtest-0")
             self.assertEqual(lt_res.status_code, 200, lt_res.text)
-            self.assertEqual(len(lt_res.json()["items"]), 20)
-            self.assertEqual(lt_res.json()["pass_score"], 16)
+            self.assertEqual(len(lt_res.json()["items"]), 10)
+            self.assertEqual(lt_res.json()["pass_score"], 8)
             self.assertNotIn("correct_choice_id", lt_res.text)
             self.assertNotIn("explanation", lt_res.text)
 
