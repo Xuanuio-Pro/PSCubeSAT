@@ -9,10 +9,11 @@ import iconArrow from '../../assets/lab-ui/icon-circle-arrow.svg';
 // Dữ liệu, tiến độ và quy tắc hoàn thành do trang cha truyền vào; component này chỉ trình bày.
 const COMPONENTS_TITLE = 'Khám phá PTIT STEM CubeSAT';
 
-// Tab nổi phía trên thẻ nội dung cho các loại bài ngoài video / tài liệu / 3D.
+// Đầu mục trong thẻ nội dung cho các loại bài ngoài video / tài liệu / 3D.
+// Logo CubeSat xuất từ Figma bị ngược: flip để chữ S ở trên, A trái, T phải.
 const BODY_TABS = {
-  practice: { icon: iconCube, label: 'Bài thực hành' },
-  assembly: { icon: iconCube, label: 'Thực hành lắp ráp' },
+  practice: { icon: iconCube, label: 'Bài thực hành', flip: true },
+  assembly: { icon: iconCube, label: 'Thực hành lắp ráp', flip: true },
   quiz: { icon: iconGoal, label: 'Câu hỏi kiểm tra' },
   summary: { icon: iconGoal, label: 'Tổng hợp' },
   labtest: { icon: iconGoal, label: 'Lab Test' },
@@ -20,10 +21,16 @@ const BODY_TABS = {
 
 const LESSON_KIND_LABELS = { video: 'Video', document: 'Tài liệu', practice: 'Thực hành', assembly: 'Thực hành lắp ráp', quiz: 'Câu hỏi', labtest: 'Lab Test', summary: 'Tổng hợp', components: 'Khám phá 3D' };
 
-function Tab({ icon, label = '', small = false, square = false, flip = false }) {
-  return <div className={`fig-tab${small ? ' fig-tab--small' : ''}${square ? ' fig-tab--square' : ''}`}>
-    <img src={icon} alt="" className={`fig-tab-icon${flip ? ' is-flipped' : ''}`} draggable="false" />
-    {label && <h2 className="fig-tab-label">{label}</h2>}
+// Tỉ lệ khung (rộng / cao) của từng icon SVG, để icon tô màu bằng CSS mask giữ đúng hình.
+const ICON_RATIO = new Map([[iconGoal, 145.918 / 145.401], [iconPlay, 98.6251 / 121.342], [iconBook, 130.715 / 88.0821], [iconCube, 127 / 144.088]]);
+
+// Đầu mục nằm trong thẻ, căn trái theo lề nội dung: icon (tô #094174 qua mask vì file SVG màu trắng) + tên mục.
+function Tab({ icon, label = '', flip = false }) {
+  const mask = `url("${icon}")`;
+  return <div className="fig-head">
+    <span className={`fig-head-icon${flip ? ' is-flipped' : ''}`} aria-hidden="true"
+      style={{ WebkitMaskImage: mask, maskImage: mask, aspectRatio: String(ICON_RATIO.get(icon) || 1) }} />
+    {label && <h2 className="fig-head-label">{label}</h2>}
   </div>;
 }
 
@@ -57,17 +64,14 @@ export default function LabFigView({
       <img src={labWordmark} alt="" className="fig-title-lab" draggable="false" />
       <span className="fig-title-number" aria-hidden="true">{lab.id}</span>
       <div className="fig-title-copy">
-        {(partText || typeText) && <p className="fig-title-part">Lab {lab.id}{partText && ` · ${partText}`}{typeText && ` · ${typeText}`}</p>}
-        <h1 className="fig-title-text"><span className="sr-only">Lab {lab.id}{partText && `, ${partText}`}: </span>{title}{lesson.exerciseCode && <code className="fig-title-code">{lesson.exerciseCode}</code>}</h1>
+        {/* Dòng phụ chỉ còn "Phần n/N · Loại bài"; số lab đã có ở icon bên cạnh (vẫn đọc cho trình đọc màn hình qua sr-only). */}
+        {(partText || typeText) && <p className="fig-title-part">{[partText, typeText].filter(Boolean).join(' · ')}</p>}
+        <h1 className="fig-title-text"><span className="sr-only">Lab {lab.id}{partText && `, ${partText}`}: </span>{title}</h1>
       </div>
     </header>
 
-    {goal && <section className="fig-card fig-card--soft fig-card--goal" aria-label="Mục tiêu bài học">
-      <Tab icon={iconGoal} label="Mục tiêu bài học" small />
-      <div className="fig-surface fig-surface--note">{goal}</div>
-    </section>}
-
-    {showProgress && <section className="fig-progress" aria-label="Tiến độ Lab">
+    {/* Thứ tự: tiêu đề → Tiến độ → Mục tiêu bài học → nội dung bài (thực hành / bài tập…) */}
+    {showProgress &&<section className="fig-progress" aria-label="Tiến độ Lab">
       <div className="fig-progress-head">
         <div>
           <h2 className="fig-progress-title">Tiến độ Lab {lab.id}</h2>
@@ -78,6 +82,11 @@ export default function LabFigView({
       <div className="fig-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionPercent} aria-label={`Hoàn thành ${completionPercent}% Lab ${lab.id}`}>
         <span style={{ width: `${completionPercent}%` }} />
       </div>
+    </section>}
+
+    {goal && <section className="fig-card fig-card--soft fig-card--goal" aria-label="Mục tiêu bài học">
+      <Tab icon={iconGoal} label="Mục tiêu bài học" />
+      <div className="fig-surface fig-surface--note">{goal}</div>
     </section>}
     {noticeNode}
 
@@ -95,11 +104,11 @@ export default function LabFigView({
       <div className="fig-surface fig-surface--doc">{docNode}</div>
     </section>}
     {content === 'components' && <section className="fig-card fig-card--components" aria-label="Khám phá các phân hệ CubeSat">
-      <Tab icon={iconCube} square />
+      <Tab icon={iconCube} flip />
       <div className="fig-components">{componentsNode}</div>
     </section>}
     {bodyTab && <section className={`fig-card fig-card--body fig-card--${lesson.type}`} aria-label={cardLabel}>
-      <Tab icon={bodyTab.icon} label={bodyTab.label} />
+      <Tab icon={bodyTab.icon} label={bodyTab.label} flip={Boolean(bodyTab.flip)} />
       <div className="fig-surface fig-surface--body">{bodyNode}</div>
     </section>}
 

@@ -81,9 +81,11 @@ function PublicLayout() {
   const location = useLocation();
   const normalizedPath = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
   const isPreview = normalizedPath === '/preview';
+  const isHome = normalizedPath === '/';
+  // The home page renders its own in-flow top bar so it scrolls away with the page.
   return <SerialProvider>
-    <div className="app-container">
-      <Header />
+    <div className={`app-container${isHome ? ' is-home' : ''}`}>
+      {!isHome && <Header />}
       <main id="main-content" className={`main-content${isPreview ? ' is-lab-route' : ''}`}>
         <Outlet />
       </main>

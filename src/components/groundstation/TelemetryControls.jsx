@@ -40,6 +40,10 @@ export default function TelemetryControls() {
     <div className={`telemetry-link telemetry-link--${status}`} role="status" aria-live="polite">
       <strong>{link === 'connecting' ? 'Đang kết nối...' : logsOnly ? 'Đang nhận log Serial' : LABELS[status]}</strong>
       <span>{age === null ? 'Chưa nhận mẫu đo' : `Mẫu đo cuối: ${age}s trước`}{mode === 'demo' ? ' · DEMO' : ''}{mode === 'serial' && activity.lastLineAt !== null ? ` · Log Serial: ${Math.max(0, Math.floor((now - activity.lastLineAt) / 1000))}s trước` : ''}</span>
+      <span className={`telemetry-usb${isConnected ? ' is-connected' : ''}`}>
+        <span aria-hidden="true" className="telemetry-usb-dot" />
+        {isConnecting ? 'Đang kết nối USB…' : isConnected ? 'Đã kết nối USB' : 'Chưa kết nối USB'}
+      </span>
     </div>
     {(error || deviceError || rejectedCount > 0) && <p className="telemetry-source-note">
       {error || deviceError || `${rejectedCount} bản tin sai thiết bị/nguồn đã bị loại.`}

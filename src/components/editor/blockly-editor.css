@@ -1,11 +1,53 @@
 .cube-ide { display: flex; flex-direction: column; height: 100%; min-height: 480px; min-width: 0; overflow: hidden; border: 1px solid #cedde9; border-radius: 14px; background: #fff; color: #23425c; }
-.cube-ide-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: #fff; }
-.cube-ide-tabs { display: flex; padding: 3px; gap: 3px; border-radius: 9px; background: #edf3f8; }
-.cube-ide-tabs button, .cube-expand, .blockly-toolbar button, .blockly-toolbar select, .blockly-notice button, .cube-source-state button { border: 1px solid transparent; border-radius: 6px; padding: 7px 10px; font: 600 12px/1.4 inherit; cursor: pointer; background: transparent; color: #315771; }
-.cube-ide-tabs button[aria-selected="true"] { background: #277dac; color: #fff; box-shadow: 0 2px 5px #174b6c22; }
+/* Header 3 cột: icon toàn màn hình | tab chế độ ở giữa | chuông thông báo. Hai cột bên 1fr nên tab luôn đúng tâm.
+   Hai tab rộng bằng nhau (cột 1fr theo tab dài nhất "Mã nguồn C++"). */
+.cube-ide-header { position: relative; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #e1eaf1; background: #fff; }
+.cube-ide-header > .cube-expand { justify-self: start; }
+.cube-notify { position: relative; justify-self: end; }
+.cube-ide-tabs { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: 15px; background: rgba(221, 232, 243, 0.6); }
+.cube-ide-tabs button, .cube-expand, .blockly-toolbar button, .blockly-toolbar select, .blockly-notice button { border: 1px solid transparent; border-radius: 6px; padding: 7px 10px; font: 600 12px/1.4 inherit; cursor: pointer; background: transparent; color: #315771; }
+/* Cùng kiểu nút "Kết nối USB": gradient như tab "Bài thực hành", bo 12px, không đổ bóng */
+/* Tiền tố .cube-ide để thắng .lms-shell button / button:hover của trang học theo lớp */
+.cube-ide .cube-ide-tabs button { min-height: 34px; padding: 7px 18px; border: 0; border-radius: 12px; background: transparent; color: #094174; font-size: 12px; font-weight: 700; white-space: nowrap; text-align: center; box-shadow: none; transition: background var(--transition-fast, 0.15s), color var(--transition-fast, 0.15s); }
+.cube-ide .cube-ide-tabs button:hover:not([aria-selected="true"]) { border: 0; background: rgba(255, 255, 255, 0.7); color: #094174; box-shadow: none; transform: none; }
+.cube-ide .cube-ide-tabs button[aria-selected="true"], .cube-ide .cube-ide-tabs button[aria-selected="true"]:hover { border: 0; background: linear-gradient(180deg, #3e54a0, #1c7caf); color: #fff; box-shadow: none; transform: none; }
 .cube-ide button:focus-visible, .cube-ide select:focus-visible { outline: 2px solid #1672aa; outline-offset: 2px; }
-.cube-source-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 14px; border-block: 1px solid #e1eaf1; background: #f7fafc; font-size: 11px; color: #587185; }
-.cube-source-state button { padding: 2px 6px; text-decoration: underline; }
+/* Nút icon vuông 36px (toàn màn hình, chuông): cùng chiều cao tab, icon 20px nằm giữa */
+.cube-ide .cube-icon-btn { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none; transform: none; cursor: pointer; transition: background var(--transition-fast, 0.15s); }
+.cube-ide .cube-ide-header .cube-icon-btn:hover:not(:disabled), .cube-ide .cube-ide-header .cube-icon-btn[aria-expanded="true"], .cube-ide .cube-ide-header .cube-icon-btn[aria-pressed="true"] { border: 0; background: rgba(221, 232, 243, 0.6); box-shadow: none; transform: none; }
+.cube-icon-btn img, .cube-icon-btn svg { display: block; width: 20px; height: 20px; }
+.cube-notify-badge { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; border: 1.5px solid #fff; border-radius: 50%; background: #e5484d; box-sizing: content-box; }
+
+/* Bảng thông báo: mở mượt (mờ dần + trượt xuống + phóng nhẹ), neo góc phải dưới chuông */
+.cube-notify-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: min(340px, calc(100vw - 40px)); max-height: 360px; overflow: auto;
+  display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: #fff; color: #094174;
+  font-family: 'Plus Jakarta Sans', var(--font-sans); font-size: 12px; line-height: 1.5;
+  box-shadow: 0 16px 32px -4px rgba(12, 12, 13, 0.16), 0 4px 8px -4px rgba(12, 12, 13, 0.08);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(0.97); transform-origin: top right;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.22s;
+}
+.cube-notify-panel.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+.cube-notify-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(221, 232, 243, 0.6); }
+.cube-notify-item:not(.cube-notify-state) > span:first-child { flex: 1 1 180px; }
+.cube-notify-item.is-error { background: #fdecec; color: #8a2424; }
+.cube-notify-state { flex-wrap: nowrap; }
+.cube-notify-state > span:last-child { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.cube-notify-state small { color: #2f5172; font-size: 11px; }
+.cube-notify-state > .cube-notify-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+.cube-notify-state.is-pending .cube-notify-dot { background: #1c7caf; }
+.cube-notify-state.is-warn .cube-notify-dot { background: #d97706; }
+.cube-notify-state.is-error .cube-notify-dot { background: #e5484d; }
+.cube-notify-tools { display: grid; gap: 8px; padding: 10px 2px 2px; border-top: 1px solid #e1eaf1; }
+.cube-notify-tools small { color: #2f5172; font-size: 11px; }
+.cube-notify-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.cube-ide .cube-notify-actions button { min-height: 30px; padding: 0 12px; border: 1px solid rgba(9, 65, 116, 0.22); border-radius: 12px; background: #fff; color: #19206e; font: 700 11.5px/1 'Plus Jakarta Sans', var(--font-sans); box-shadow: none; transform: none; cursor: pointer; }
+.cube-ide .cube-notify .cube-notify-actions button:hover:not(:disabled) { border-color: rgba(9, 65, 116, 0.4); background: rgba(221, 232, 243, 0.6); color: #19206e; box-shadow: none; transform: none; }
+.cube-ide .cube-notify-actions button.is-primary, .cube-ide .cube-notify-actions button.is-primary:hover:not(:disabled) { border: 0; background: linear-gradient(180deg, #3e54a0, #1c7caf); color: #fff; }
+.cube-ide .cube-notify-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .cube-notify-panel, .cube-notify-panel.is-open { transition: none; transform: none; }
+}
 .cube-ide-body { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
 .cube-ide-body[hidden] { display: none; }
 .blockly-editor { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; }

@@ -2316,19 +2316,6 @@ body:has(.profile-page) .doc-mermaid-modal {
   border-radius: calc(90 * var(--u)); background: rgba(221, 232, 243, 0.7);
   box-shadow: 0 16px 32px -4px rgba(12, 12, 13, 0.1), 0 4px 4px -4px rgba(12, 12, 13, 0.05);
 }
-.fig-tab {
-  position: absolute; left: calc(145 * var(--u)); top: calc(-146 * var(--u)); z-index: 2;
-  width: calc(832 * var(--u)); height: calc(215 * var(--u)); min-width: 200px; min-height: 56px;
-  display: flex; align-items: center; gap: calc(66 * var(--u)); padding-left: calc(69 * var(--u));
-  border-radius: calc(70 * var(--u)); background: linear-gradient(180deg, #3e54a0, #1c7caf);
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25); color: #fff;
-}
-.fig-tab-icon { height: calc(121 * var(--u)); min-height: 30px; width: auto; display: block; flex: none; }
-.fig-tab-label { margin: 0; color: #fff; font-size: calc(60 * var(--u)); font-weight: 800; line-height: 1.2; white-space: nowrap; }
-.fig-tab--square { width: calc(215 * var(--u)); min-width: 56px; padding: 0; justify-content: center; background: linear-gradient(180deg, #3e54a0, #2078ad); }
-.fig-tab--square .fig-tab-icon { height: calc(144 * var(--u)); min-height: 36px; }
-.fig-tab--small { top: calc(-100 * var(--u)); left: calc(136 * var(--u)); width: calc(841 * var(--u)); height: calc(198 * var(--u)); background: linear-gradient(178deg, #3e54a0 10%, #1b7eaf 93%); }
-.fig-tab--small .fig-tab-icon { height: calc(116 * var(--u)); min-height: 28px; }
 
 .fig-surface { background: rgba(243, 243, 250, 0.9); border-radius: calc(44.55 * var(--u)); overflow: hidden; }
 .fig-surface--video { aspect-ratio: 2898 / 1474; display: flex; align-items: center; justify-content: center; background: #0f172a; }
@@ -2348,7 +2335,7 @@ body:has(.profile-page) .doc-mermaid-modal {
 .fig-title { display: flex; align-items: flex-end; gap: calc(10 * var(--u)); margin-top: calc(109 * var(--u)); color: #094174; }
 .fig-title-lab { width: calc(248 * var(--u)); height: auto; display: block; transform: scaleY(-1); flex: none; margin-bottom: calc(6 * var(--u)); }
 .fig-title-number { font-family: 'Bungee Inline', var(--font-sans); font-size: calc(259 * var(--u)); line-height: 0.78; color: #094174; flex: none; }
-.fig-title-text { margin: 0 0 calc(16 * var(--u)) calc(40 * var(--u)); font-size: calc(80 * var(--u)); font-weight: 600; line-height: 1.25; color: #094174; }
+.fig-title-text { margin: 0 0 calc(16 * var(--u)) calc(40 * var(--u)); font-size: calc(80 * var(--u)); font-weight: 700; line-height: 1.25; color: #094174; }
 
 /* Thanh điều hướng (Figma "Điều hướng"): Phần trước | Hoàn thành bài học | Phần tiếp theo */
 .fig-pagination {
@@ -2377,7 +2364,6 @@ body:has(.profile-page) .doc-mermaid-modal {
 
 /* Các loại bài khác (thực hành, câu hỏi, tổng hợp, Lab Test, lắp ráp, bài đang khóa) dùng cùng thẻ có tab nổi */
 .fig-surface--body { padding: clamp(16px, 2.4vw, 40px); overflow: visible; color: #444652; }
-.fig-card--practice .fig-surface--body { padding: clamp(10px, 1.4vw, 22px); }
 .fig-card--practice .lesson-practice-brief { margin: 0 0 16px; background: transparent; border: 0; box-shadow: none; padding: 0; }
 .fig-card--practice .lab-practice-workspace { margin: 0; }
 .fig-body-text { line-height: 1.65; overflow-wrap: anywhere; }
@@ -2386,13 +2372,13 @@ body:has(.profile-page) .doc-mermaid-modal {
 .fig-body-text p, .fig-body-text li { color: #444652; }
 .fig-body-text small { display: block; margin-top: 8px; color: #094174; opacity: 0.75; }
 .fig-card--locked .fig-surface--body { text-align: center; }
-.fig-title-code { display: block; margin-top: 6px; font: 600 0.8rem/1.4 var(--font-mono); color: #1a619b; overflow-wrap: anywhere; }
 .lab-fig .lesson-achieved { margin: 16px 0 0; }
 .lab-fig > .lms-notice, .lab-fig > [role="alert"] { margin-top: 16px; }
 /* Đầu trang: tiêu đề bài, rồi "Mục tiêu bài học" gọn, rồi tiến độ */
 .lab-fig > .fig-title:first-child { margin-top: 0; }
-.fig-card--goal { margin-top: calc(170 * var(--u)); padding: calc(150 * var(--u)) calc(145 * var(--u)) calc(70 * var(--u)); }
-.fig-card--goal .fig-surface--note { min-height: 0; padding: 18px 26px; align-items: stretch; text-align: left; }
+/* Mục tiêu bài học: lề hai bên bằng thẻ thực hành (60u) để khung trong rộng bằng thanh thiết bị / vùng thực hành; nền trắng như khung thực hành */
+.fig-card--goal { margin-top: calc(170 * var(--u)); padding: calc(150 * var(--u)) calc(60 * var(--u)) calc(70 * var(--u)); }
+.fig-card--goal .fig-surface--note { min-height: 0; padding: 18px 26px; align-items: stretch; text-align: left; background: #fff; border-radius: 16px; }
 .fig-card--goal + .fig-progress, .fig-title + .fig-progress { margin-top: calc(110 * var(--u)); }
 .fig-goal-practice { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; line-height: 1.6; }
 .fig-goal-practice > div:first-child { min-width: 0; flex: 1; }
@@ -2405,14 +2391,50 @@ body:has(.profile-page) .doc-mermaid-modal {
 
 /* Khung thực hành: dùng hết bề ngang thẻ, thanh thiết bị gọn ngay phía trên editor */
 .fig-card--practice { padding-left: calc(60 * var(--u)); padding-right: calc(60 * var(--u)); }
-.fig-card--practice .fig-surface--body { padding: 14px; }
+/* Bỏ lớp nền trung gian (F1) của bài thực hành: thanh thiết bị và vùng thực hành (F2) nằm thẳng trên thẻ, rộng hết thẻ */
+.fig-card--practice .fig-surface--body { padding: 0; border-radius: 0; background: transparent; overflow: visible; }
 .lab-fig .lab-workspace { width: 100%; margin: 0; }
 .lab-fig .lab-practice-workspace { padding: 18px 18px 22px; border: 0; border-radius: 16px; box-shadow: none; }
+/* ===== Thanh thiết bị (TelemetryControls) — một kiểu chung cho mọi bài thực hành và trang có thanh này =====
+   Specificity :is(...) = 2 class, đủ thắng các quy tắc chung .lms-shell button / select của trang học theo lớp. */
 .fig-card--practice .telemetry-controls {
-  margin: 0 0 12px; padding: 10px 16px; gap: 12px; border: 1px solid rgba(9, 65, 116, 0.12);
-  border-radius: 14px; background: #fff; box-shadow: none; backdrop-filter: none;
+  margin: 0 0 14px; padding: 12px 18px; gap: 10px 14px; align-items: flex-end; border: 0;
+  border-radius: 16px; background: #fff; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.fig-card--practice .telemetry-controls label { color: #094174; }
+.main-content > .telemetry-controls { align-items: flex-end; gap: 10px 14px; border: 0; background: #fff; }
+/* Chữ nhãn lùi bằng lề trong của ô chọn (padding 14px + viền 1px) để thẳng hàng với chữ trong ô */
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) label { display: grid; gap: 6px; color: #094174; font-size: 0.75rem; font-weight: 700; text-indent: 15px; }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) label select { text-indent: 0; }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) select {
+  width: auto; min-width: 200px; max-width: 340px; height: 38px; min-height: 38px; padding: 0 42px 0 14px;
+  border: 1px solid rgba(9, 65, 116, 0.18); border-radius: 12px; box-shadow: none;
+  background-color: rgba(221, 232, 243, 0.6); color: #094174; font-size: 0.8rem; font-weight: 600;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23094174' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px;
+}
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) select:hover:not(:disabled) { border-color: rgba(9, 65, 116, 0.4); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) select:focus { outline: none; border-color: #1a619b; background-color: #fff; box-shadow: 0 0 0 3px rgba(26, 97, 155, 0.18); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) select:disabled { opacity: 0.6; cursor: not-allowed; }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn { height: 38px; min-height: 38px; padding: 0 18px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; transition: transform var(--transition-fast), filter var(--transition-fast), background var(--transition-fast); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn-primary, :is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn-primary:hover:not(:disabled) { border: 0; background: linear-gradient(180deg, #3e54a0, #1c7caf); color: #fff; box-shadow: none; }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn-outline { border: 1px solid rgba(9, 65, 116, 0.22); background: #fff; color: #19206e; box-shadow: 0 4px 8px -4px rgba(12, 12, 13, 0.12); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn-outline:hover:not(:disabled) { border-color: rgba(9, 65, 116, 0.4); background: rgba(221, 232, 243, 0.6); color: #19206e; box-shadow: 0 4px 8px -4px rgba(12, 12, 13, 0.12); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+/* Trạng thái kết nối: chữ trên nền trắng của thanh, font Plus Jakarta Sans */
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .telemetry-link { align-self: center; padding: 6px 4px; background: transparent; color: #094174; font-family: 'Plus Jakarta Sans', var(--font-sans); }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .telemetry-link span { color: #2f5172; }
+/* Trạng thái USB: dòng thứ ba, căn phải; chấm xám khi chưa kết nối, xanh lá khi đã kết nối */
+.telemetry-usb { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-weight: 700; }
+.telemetry-usb-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #8da1b3; }
+.telemetry-usb.is-connected .telemetry-usb-dot { background: #10b981; }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .telemetry-link .telemetry-usb.is-connected { color: #065f46; }
+:is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .telemetry-source-note { padding: 8px 14px; border-radius: 12px; background: var(--status-warning-bg, #fff7e6); }
+@media (max-width: 600px) {
+  :is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) select { width: 100%; max-width: none; }
+  :is(.fig-card--practice .telemetry-controls, .main-content > .telemetry-controls) .telemetry-link { width: 100%; text-align: left; }
+}
 .lab-fig .lab-practice-panels--rich { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .lab-fig .lab-practice-panels--rich .lab-practice-editor-frame { height: clamp(560px, 74vh, 860px); }
 /* Lab 8: editor | Serial Monitor ở hàng trên, thư viện widget + canvas và nhật ký trải ngang bên dưới */
@@ -2428,8 +2450,8 @@ body:has(.profile-page) .doc-mermaid-modal {
 .lab-fig .serial-card > .card-header .btn { min-height: 30px; height: 30px; padding: 0 10px; font-size: 0.75rem; }
 /* Trang học theo lớp (.lms-shell): giữ ô chọn/nút của khung thực hành ở kích thước gọn */
 .lab-fig .lab-practice-actions { flex-wrap: wrap; justify-content: center; }
-.lab-fig .lab-practice-actions select, .fig-card--practice .telemetry-controls select { width: auto; min-height: 36px; padding: 6px 10px; font-size: 0.8rem; }
-.lab-fig .lab-practice-actions button, .fig-card--practice .telemetry-controls button { min-height: 36px; padding: 0 14px; font-size: 0.78rem; }
+.lab-fig .lab-practice-actions select { width: auto; min-height: 36px; padding: 6px 10px; font-size: 0.8rem; }
+.lab-fig .lab-practice-actions button { min-height: 36px; padding: 0 14px; font-size: 0.78rem; }
 /* Dưới ~1400px (sidebar chiếm ~280px) hai cột quá hẹp cho editor: xếp dọc */
 @media (max-width: 1400px) {
   .lab-fig .lab-practice-panels--rich, .lab-fig .lab-practice-panels--dashboard { grid-template-columns: minmax(0, 1fr); }
@@ -2439,9 +2461,8 @@ body:has(.profile-page) .doc-mermaid-modal {
 
 /* Trang học theo lớp nằm trong .lms-shell: giữ kiểu chữ của khung Lab trước quy tắc h1/h2 chung của LMS */
 .lms-shell.is-learning-shell:has(.lab-fig) { height: 100dvh; }
-.lab-fig .fig-tab-label { margin: 0; color: #fff; font-size: calc(60 * var(--u)); font-weight: 800; letter-spacing: normal; }
 .lab-fig .fig-progress-title { margin: 0; color: #094174; font-size: calc(70 * var(--u)); font-weight: 700; letter-spacing: normal; }
-.lab-fig .fig-title-text { margin: 0 0 calc(16 * var(--u)) calc(40 * var(--u)); color: #094174; font-size: calc(80 * var(--u)); font-weight: 600; letter-spacing: normal; }
+.lab-fig .fig-title-text { margin: 0 0 calc(16 * var(--u)) calc(40 * var(--u)); color: #094174; font-size: calc(80 * var(--u)); font-weight: 700; letter-spacing: normal; }
 .lab-fig .fig-body-text h2 { letter-spacing: normal; }
 .player-sidebar .lab-frame-title { margin: 0; color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: 0.01em; }
 .player-main:has(.lab-fig) > .class-learning-path-link { align-self: center; margin: 0 auto 32px; color: #094174; font-weight: 700; }
@@ -2459,8 +2480,9 @@ body:has(.profile-page) .doc-mermaid-modal {
 /* Màn hình hẹp: lề cố định thay cho tỉ lệ thiết kế desktop, tab nổi thu gọn, thẻ không tràn ngang */
 @media (max-width: 720px) {
   .lab-course-view.lab-fig { padding: 12px 12px 32px; }
-  .fig-card--practice { padding-left: 8px; padding-right: 8px; }
-  .fig-card--practice .fig-surface--body, .lab-fig .lab-practice-workspace { padding: 8px; }
+  .fig-card--practice, .fig-card--goal { padding-left: 8px; padding-right: 8px; }
+  .fig-card--practice .fig-surface--body { padding: 0; }
+  .lab-fig .lab-practice-workspace { padding: 8px; }
   .fig-goal-practice { flex-direction: column; gap: 12px; }
   .fig-goal-practice .lesson-example-links { align-items: stretch; }
   .player-main:has(.lab-fig) > .lab-mobile-lessons { margin: 8px 12px 0; }
@@ -2469,10 +2491,6 @@ body:has(.profile-page) .doc-mermaid-modal {
   .fig-progress-sub { font-size: 0.75rem; }
   .fig-progress-track { margin-top: 10px; }
   .fig-card, .fig-card--soft, .fig-card--components { margin-top: 48px; padding: 36px 10px 10px; border-radius: 20px; }
-  .fig-tab, .fig-tab--small { left: 12px; top: -24px; width: auto; height: 48px; min-width: 0; min-height: 0; padding: 0 16px 0 12px; gap: 10px; border-radius: 16px; }
-  .fig-tab--square { width: 48px; padding: 0; }
-  .fig-tab-icon, .fig-tab--small .fig-tab-icon { height: 26px; min-height: 0; }
-  .lab-fig .fig-tab-label { font-size: 0.9rem; }
   .fig-surface { border-radius: 14px; }
   .fig-surface--doc { height: auto; min-height: 260px; max-height: none; padding: 14px; }
   .fig-surface--doc h1 { font-size: 1.35rem; line-height: 1.3; }
@@ -2530,7 +2548,6 @@ body:has(.profile-page) .doc-mermaid-modal {
 }
 @media (max-width: 800px) {
   .fig-components .component-explorer { height: auto; grid-template-columns: 1fr; }
-  .fig-tab-label { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fig-progress-track span, .fig-page-button, .fig-complete-button, .fig-comp-item { transition: none; }
@@ -2571,7 +2588,6 @@ html:has(.lab-fig), body:has(.lab-fig) { overflow: hidden; height: 100%; }
 
 /* Icon xuất từ Figma bị lật dọc: lật lại (logo SAT ở tab 0.3, Cảm biến, COM, Storage) */
 .fig-comp-icon img.is-flipped { transform: scaleY(-1); }
-.fig-tab--square .fig-tab-icon { transform: scaleY(-1); }
 
 /* ===== Lab 0.3: bố cục chữ theo mẫu Storage (Figma) áp dụng cho mọi phân hệ =====
    Tên lệch phải 217 đơn vị so với mép ô icon, đỉnh tên +11; phụ đề nằm trong chip 373 đơn vị ở +118, cùng mép trái với tên,
@@ -2606,19 +2622,25 @@ html:has(.lab-fig), body:has(.lab-fig) { overflow: hidden; height: 100%; }
   max-width: none; max-height: none; margin: 0; padding: 0; object-fit: contain; object-position: center; place-self: center;
 }
 
-/* ===== Tab đầu mục (Video bài giảng, Tài liệu hướng dẫn, Mục tiêu bài học): thu nhỏ khung và chữ (~75%) ===== */
-.fig-tab { top: calc(-91 * var(--u)); width: calc(640 * var(--u)); height: calc(160 * var(--u)); min-width: 168px; min-height: 46px; gap: calc(48 * var(--u)); padding-left: calc(56 * var(--u)); }
-.fig-tab-icon { height: calc(90 * var(--u)); min-height: 26px; }
-.fig-tab-label { font-size: max(0.85rem, calc(46 * var(--u))); }
-.fig-tab--small { top: calc(-52 * var(--u)); width: calc(640 * var(--u)); height: calc(150 * var(--u)); }
-.fig-tab--small .fig-tab-icon { height: calc(85 * var(--u)); min-height: 24px; }
-/* Tab hình vuông ở 0.3 giữ nguyên */
-.fig-tab--square { top: calc(-146 * var(--u)); width: calc(215 * var(--u)); height: calc(215 * var(--u)); min-width: 56px; min-height: 56px; padding: 0; }
 
-/* ===== Tab có chữ: khung ôm vừa icon + chữ, đệm hai bên bằng nhau để cân xứng ===== */
-.fig-tab:not(.fig-tab--square) { width: auto; min-width: 0; padding: 0 calc(64 * var(--u)); gap: calc(40 * var(--u)); justify-content: center; }
-/* Icon quyển sách xuất từ Figma bị lật dọc: lật lại */
-.fig-tab-icon.is-flipped { transform: scaleY(-1); }
+
+/* ===== Đầu mục trong thẻ (thay tab nổi): icon + tên mục nằm trong thẻ, căn trái theo lề nội dung =====
+   Thẻ không còn tab nhô lên trên nên khoảng cách giữa các thẻ và đệm trên của thẻ đều nhau cho mọi loại thẻ.
+   Icon SVG gốc màu trắng: tô gradient chuẩn bằng mask (style inline mask-image + aspect-ratio từ LabFigView). */
+.lab-fig .fig-card, .lab-fig .fig-card--soft, .lab-fig .fig-card--goal, .lab-fig .fig-card--components {
+  margin-top: calc(110 * var(--u)); padding-top: calc(70 * var(--u)); padding-bottom: calc(70 * var(--u)); /* đệm trên = đệm dưới */
+}
+.fig-head { display: flex; align-items: center; gap: max(10px, calc(34 * var(--u))); margin: 0 0 max(12px, calc(40 * var(--u))); color: #094174; }
+.fig-head-icon {
+  display: block; flex: none; height: max(22px, calc(72 * var(--u))); width: auto; background: linear-gradient(180deg, #3e54a0, #1c7caf); /* gradient chuẩn như nút "Kết nối USB" */
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-position: center; mask-position: center;
+}
+.fig-head-icon.is-flipped { transform: scaleY(-1); background: linear-gradient(0deg, #3e54a0, #1c7caf); } /* lật dọc thì đảo gradient để vẫn sáng→đậm từ trên xuống */
+.lab-fig .fig-head-label {
+  margin: 0; color: #094174; font-family: 'Plus Jakarta Sans', var(--font-sans);
+  font-size: max(1.1rem, calc(58 * var(--u))); font-weight: 800; line-height: 1.2; letter-spacing: normal;
+}
 
 /* =====================================================================
    Top bar Lab 0 — thiết kế mới (Figma "LMS - LAB 0.1" › Header bar + Line 16)
@@ -2626,27 +2648,43 @@ html:has(.lab-fig), body:has(.lab-fig) { overflow: hidden; height: 100%; }
    Vùng cuộn của workspace bắt đầu ngay dưới đường kẻ nên nội dung không trượt qua thanh top bar.
    ===================================================================== */
 .player-layout:has(.lab-fig) { --u: 0.36px; }
+/* Căn dọc: header cao H = 76u, khoảng trống G = 46.5u ở trên và dưới (đều nhau nên nội dung nằm giữa mép trên và đường kẻ).
+   Đường kẻ ở G + H + G = 169u; ::after top = H + G = 122.5u; workspace bắt đầu ngay dưới đường kẻ (169 + 2 + 2 = 173u).
+   Đổi G hoặc H thì sửa cả 3 số: top (G), ::after top (H + G), .player-main margin-top (2G + H + 4). */
 .header.is-fig {
-  top: calc(70 * var(--u)); height: calc(96 * var(--u)); min-height: 0;
+  top: calc(46.5 * var(--u)); height: calc(76 * var(--u)); min-height: 0;
   padding: 0 calc(58 * var(--u)) 0 0; border: 0; border-radius: 0; background: transparent;
   backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
   grid-template-columns: minmax(0, calc(801 * var(--u))) minmax(0, 1fr); gap: 16px;
 }
 .header.is-fig::after {
-  content: ''; position: absolute; left: 0; right: 0; top: calc(139 * var(--u)); height: max(1px, calc(2 * var(--u)));
+  content: ''; position: absolute; left: 0; right: 0; top: calc(122.5 * var(--u)); height: max(1px, calc(2 * var(--u)));
   background: #094174; pointer-events: none;
 }
-.header.is-fig .header-search { height: 100%; min-height: 30px; padding: 0 0 0 calc(52 * var(--u)); gap: calc(33 * var(--u)); }
+.header.is-fig .header-search { height: 100%; min-height: 26px; padding: 0 0 0 calc(52 * var(--u)); gap: calc(33 * var(--u)); }
 .header.is-fig .header-actions { gap: calc(36 * var(--u)); }
 .header.is-fig .header-lab-tools { padding-right: calc(36 * var(--u)); }
 .header.is-fig .header-user { gap: calc(36 * var(--u)); padding-left: 0; }
-.player-main:has(.lab-fig) { margin-top: calc(213 * var(--u)); }
+.player-main:has(.lab-fig) { margin-top: calc(173 * var(--u)); }
 .lab-course-view.lab-fig { padding-top: calc(53 * var(--u)); }
 @media (max-width: 1100px) { .player-layout:has(.lab-fig) { --u: 0.27px; } }
+/* Workspace rộng hơn: mọi khung (tiêu đề, mục tiêu, tiến độ, thực hành…) và header bar dùng chung lề ngang
+   --fig-gutter, đối xứng giữa mép phải sidebar và mép phải màn hình. Bên phải trừ rãnh thanh cuộn 14px
+   (.player-main có scrollbar-gutter: stable) để mép phải nội dung thẳng với mép phải header.
+   Đổi độ rộng: chỉ sửa --fig-gutter. Màn hình ≤720px giữ quy tắc riêng. */
+:root { --fig-gutter: clamp(16px, 2.5vw, 40px); }
+@media (min-width: 721px) {
+  .lab-course-view.lab-fig { padding-left: var(--fig-gutter); padding-right: max(0px, calc(var(--fig-gutter) - 14px)); }
+  .header.is-fig { left: calc(var(--sidebar-width) + var(--fig-gutter)); right: var(--fig-gutter); }
+  .app-container:has(.player-sidebar.is-collapsed) .header.is-fig { left: calc(var(--course-rail-width) + 5px + var(--fig-gutter)); }
+}
 
 /* Top bar Lab 0: một nút duy nhất (icon Notification) giữ chức năng kết nối Serial; icon nhỏ */
-.header.is-fig .header-lab-message { width: 32px; height: 32px; flex-basis: 32px; }
+/* Nội dung header thu gọn theo chiều cao 76u: nút chuông 28px (icon 18px), avatar 26px, tên 44u */
+.header.is-fig .header-lab-message { width: 28px; height: 28px; flex-basis: 28px; }
 .header-notification-icon { width: 18px; height: auto; display: block; pointer-events: none; }
+.header.is-fig .header-avatar { width: 26px; height: 26px; flex-basis: 26px; }
+.header.is-fig .header-user-name { font-size: calc(44 * var(--u)); }
 .header.is-fig .header-serial-indicator { top: 3px; right: 3px; }
 
 /* Thẻ tiến độ: tiêu đề giữ nguyên chỗ, phụ đề "x/y lesson..." cách xa tiêu đề hơn; thanh tiến độ lùi lại tương ứng để thẻ không đổi chiều cao */
@@ -2874,19 +2912,17 @@ html:has(.lab-fig), body:has(.lab-fig) { overflow: hidden; height: 100%; }
   .lab-mobile-lessons--curriculum select { font-size: 13px; }
 }
 
-/* Practice actions: connection state only (the connect button is in the device bar) */
-.lab-serial-status {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 999px;
-  background: rgba(9, 65, 116, 0.06); color: #3d5a73; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
-}
-.lab-serial-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #8da1b3; }
-.lab-serial-status.is-connected { background: #d1fae5; color: #065f46; }
-.lab-serial-status.is-connected .lab-serial-status-dot { background: #10b981; }
 
-/* Lesson title: big lab number + "Lab n · Phần x/N · loại" eyebrow + lesson name */
-.fig-title-copy { min-width: 0; margin: 0 0 calc(16 * var(--u)) calc(40 * var(--u)); }
-.lab-fig .fig-title-copy .fig-title-text { margin: 0; }
-.fig-title-part { margin: 0 0 4px; color: #1a619b; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.01em; }
+/* Tiêu đề bài: icon LAB + số lab, rồi khối chữ "Phần x/N · loại" + tên bài.
+   Đường chân chữ (baseline) của dòng cuối tên bài nằm ngang đáy icon LAB (icon có margin-bottom 6u);
+   dấu nặng / đuôi chữ (ạ, g, y…) được phép thò xuống dưới. text-box cắt phần dưới baseline của dòng cuối;
+   trình duyệt chưa hỗ trợ thì bù bằng margin âm ≈ phần dưới baseline của Plus Jakarta Sans (~0.24em, line-height 1.1). */
+.fig-title-copy { min-width: 0; margin: 0 0 calc(6 * var(--u)) calc(40 * var(--u)); font-family: 'Plus Jakarta Sans', var(--font-sans); }
+.lab-fig .fig-title-copy .fig-title-text { margin: 0 0 -0.24em; font-family: 'Plus Jakarta Sans', var(--font-sans); line-height: 1.1; }
+@supports (text-box: trim-end cap alphabetic) {
+  .lab-fig .fig-title-copy .fig-title-text { margin-bottom: 0; text-box: trim-end cap alphabetic; }
+}
+.fig-title-part { margin: 0 0 4px; color: #1a619b; font-family: 'Plus Jakarta Sans', var(--font-sans); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.01em; }
 @media (max-width: 720px) {
   .fig-title-copy { flex-basis: 100%; margin: 6px 0 0; }
   .fig-title-part { font-size: 0.78rem; }
@@ -3016,19 +3052,9 @@ body:has(.groundstation-page) { background: linear-gradient(180deg, #eaf3fb 0%, 
 .auth-home-link small { font-size: 0.78rem; font-weight: 600; color: #2f5172; }
 .auth-home-link:hover small { text-decoration: underline; }
 
-/* ===== Home: footer, phone fixes for the bus card, lab badges and CTAs ===== */
-.home-footer {
-  display: grid; grid-template-columns: 1fr auto; gap: 10px 24px; align-items: center; margin-top: 56px; padding: 24px 28px;
-  border-radius: 24px; background: rgba(221, 232, 243, 0.6); color: #094174; font-size: 0.88rem;
-}
-.home-footer > div { display: grid; gap: 4px; }
-.home-footer > div span { color: #2f5172; }
-.home-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.home-footer nav a { color: #094174; font-weight: 700; }
-.home-footer small { grid-column: 1 / -1; color: #2f5172; font-size: 0.8rem; }
+/* ===== Home: phone fixes for the bus card, lab badges and CTAs ===== */
 .lab-index-badge { white-space: nowrap; }
 @media (max-width: 640px) {
-  .home-footer { grid-template-columns: 1fr; padding: 20px; }
   .home-hero-actions { flex-direction: column; align-items: stretch; align-self: stretch; width: 100%; }
   .home-hero-actions a { justify-content: center; width: 100%; }
 }
@@ -3052,7 +3078,6 @@ body:has(.groundstation-page) { background: linear-gradient(180deg, #eaf3fb 0%, 
   display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; width: 100%; justify-content: stretch;
 }
 .lab-fig .lab-practice-actions--inline > *, .lab-fig .lab-practice-actions--inline .btn { width: 100%; justify-content: center; }
-.lab-fig .lab-practice-actions--inline .lab-serial-status { justify-content: center; }
 
 /* ===== Page load error: message + back / home (+ retry when it can help) ===== */
 .load-error {
@@ -3072,3 +3097,436 @@ body:has(.groundstation-page) { background: linear-gradient(180deg, #eaf3fb 0%, 
 .load-error-actions .load-error-home { border-color: transparent; background: linear-gradient(180deg, #3e54a0, #1c7caf); color: #fff; box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25); }
 .load-error-actions .load-error-home:hover { color: #fff; filter: brightness(1.08); }
 .load-error-actions button:hover { background: #fff; }
+/* ===== Home (Figma "Trang chủ") ===== */
+.app-container.is-home {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dbe6f5 0%, #eef1fa 38%, #8cc0de 100%);
+}
+
+.app-container.is-home > .main-content {
+  margin-top: 0;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(9, 65, 116, 0.35) transparent;
+}
+
+.app-container.is-home > .main-content::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.app-container.is-home > .main-content::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.app-container.is-home > .main-content::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(9, 65, 116, 0.35);
+  background-clip: content-box;
+}
+
+.app-container.is-home > .main-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(9, 65, 116, 0.65);
+  background-clip: content-box;
+}
+
+/* Header trang chủ: chỉ logo bên trái, "LAB" + tài khoản bên phải (không còn ô tìm kiếm ở giữa). */
+.header.is-inline:not(.is-lab-route) { grid-template-columns: auto minmax(0, 1fr); }
+.header.is-inline:not(.is-lab-route) .header-actions { justify-self: end; }
+.header.is-inline .header-logo { gap: 12px; }
+/* Chữ-logo "cubeSAT / PTIT LMS" giống sidebar; file SVG màu trắng nên tô #094174 qua mask (tỉ lệ 433 × 113) */
+.header-text-logo {
+  display: block; height: 30px; aspect-ratio: 433 / 113; background: #094174;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-position: left center; mask-position: left center;
+}
+.header.is-inline:not(.is-lab-route) {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  z-index: 5;
+  height: var(--header-height);
+  margin: 8px 0 4px;
+  padding: 0 clamp(12px, 2.4vw, 40px);
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hp {
+  --hp-navy: #094174;
+  --hp-ink: #12254c;
+  min-height: calc(100vh - var(--header-height));
+  padding: 0 max(20px, calc((100vw - 1320px) / 2)) clamp(300px, 52vh, 480px);
+  overflow-x: clip;
+  background: transparent;
+  font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.hp-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(36px, 6vw, 88px) clamp(20px, 4vw, 64px) clamp(32px, 4vw, 56px);
+  border-radius: clamp(28px, 4vw, 48px);
+  background: linear-gradient(112deg, #19206e 33%, #1b7eaf 100%);
+  box-shadow: 0 32px 40px -8px rgba(0, 0, 0, 0.1), 0 13px 16px -10px rgba(0, 0, 0, 0.1);
+  color: #fff;
+  text-align: center;
+}
+
+.hp-hero > :not(.hp-waves) {
+  position: relative;
+  z-index: 1;
+}
+
+.hp-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 90% 95% at 50% 60%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 95% at 50% 60%, #000 30%, transparent 100%);
+}
+
+.hp-waves-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+}
+
+.hp-hero h1 {
+  margin: 0 auto;
+  max-width: 18ch;
+  font-size: clamp(2rem, 5.6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
+.hp-hero p {
+  max-width: 44ch;
+  margin: clamp(14px, 2vw, 24px) auto 0;
+  color: #dbeafe;
+  font-size: clamp(0.95rem, 1.5vw, 1.5rem);
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.hp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.8vw, 24px);
+  margin-top: clamp(28px, 4vw, 56px);
+}
+
+.hp-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: clamp(18px, 2.4vw, 32px) clamp(12px, 1.6vw, 24px);
+  min-height: clamp(140px, 14vw, 200px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: clamp(16px, 1.8vw, 24px);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.hp-stat strong {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hp-stat strong.is-small {
+  font-size: clamp(1rem, 1.7vw, 1.5rem);
+  padding-block: clamp(0.25rem, 0.6vw, 0.5rem);
+}
+
+.hp-stat span {
+  color: #bfdbfe;
+  font-size: clamp(0.6rem, 0.82vw, 0.8rem);
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.hp-course {
+  padding-top: clamp(40px, 6vw, 80px);
+}
+
+.hp-course h2 {
+  margin: 0 0 clamp(24px, 3vw, 44px);
+  color: var(--hp-ink);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.hp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+}
+
+.hp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 2.2vw, 30px);
+  border: 1px solid #c0c8c9;
+  border-radius: clamp(22px, 2.4vw, 32px);
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease-out, ease-out), box-shadow 0.25s var(--ease-out, ease-out), border-color 0.25s;
+}
+
+.hp-card:hover {
+  transform: translateY(-4px);
+  border-color: #8fb4d4;
+  box-shadow: 0 18px 32px -12px rgba(9, 65, 116, 0.28);
+}
+
+.hp-card:focus-visible,
+.hp-cta:focus-visible {
+  outline: 3px solid #0ea5e9;
+  outline-offset: 3px;
+}
+
+.hp-card h3 {
+  margin: 0;
+  color: var(--hp-navy);
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hp-card p {
+  flex: 1;
+  margin: 0;
+  color: #40484a;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.hp-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid #eaecee;
+}
+
+.hp-card-tag {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.hp-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #c0c8c9;
+  border-radius: 10px;
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.hp-card:hover .hp-card-btn,
+.hp-card:focus-visible .hp-card-btn {
+  border-color: transparent;
+  background: linear-gradient(180deg, #395aa2, #2079ad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(9, 65, 116, 0.28);
+}
+
+.hp-cta-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.hp-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 44px;
+  border: 2px solid rgba(195, 198, 214, 0.3);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #395aa2, #2079ad);
+  box-shadow: 0 6px 6px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hp-cta:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 24px -6px rgba(9, 65, 116, 0.5);
+}
+
+.hp-cta-wrap { flex-wrap: wrap; gap: 16px; }
+.hp-cta.hp-cta-ghost { background: rgba(255, 255, 255, 0.85); color: #094174; border-color: #094174; box-shadow: none; }
+.hp-cta.hp-cta-ghost:hover { background: #fff; }
+
+/* ===== Chân trang trang chủ: khối tối cùng gradient với hero (mở đầu và khép lại trang bằng hai khối tối) =====
+   Quỹ đạo + vệ tinh trang trí góc phải, chữ CUBESAT lớn mờ chìm ở đáy; nội dung: thương hiệu + CTA, 3 cột liên kết, dòng bản quyền. */
+/* --hp-pad-x: lề ngang của trang (giống padding gốc của .hp). --hp-gap: khoảng cách đáy lưới Lab → nút "Bắt đầu"
+   và nút → mép trên chân trang, bằng nhau để nút nằm giữa theo chiều dọc. Chân trang tràn hết bề ngang, sát đáy trang. */
+.hp {
+  --hp-pad-x: max(20px, calc((100vw - 1320px) / 2));
+  --hp-gap: clamp(40px, 5vw, 72px);
+  padding-left: var(--hp-pad-x); padding-right: var(--hp-pad-x); padding-bottom: 0;
+}
+.hp .hp-cta-wrap { margin-top: var(--hp-gap); }
+.hp-footer {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin: var(--hp-gap) calc(-1 * var(--hp-pad-x)) 0;
+  padding: clamp(36px, 5vw, 64px) var(--hp-pad-x) clamp(20px, 2.4vw, 28px);
+  border-radius: 0; background: linear-gradient(112deg, #19206e 33%, #1b7eaf 100%);
+  color: #fff; font-family: 'Plus Jakarta Sans', var(--font-sans);
+}
+.hp-footer > :not(.hp-footer-orbit):not(.hp-footer-word) { position: relative; z-index: 1; }
+.hp-footer a { color: inherit; text-decoration: none; }
+.hp-footer a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+
+/* Trang trí */
+.hp-footer-orbit { position: absolute; z-index: 0; top: -12%; right: -8%; width: min(620px, 70%); height: auto; pointer-events: none; opacity: 0.55; }
+.hp-footer-ring { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; stroke-dasharray: 3 7; }
+.hp-footer-ring--inner { stroke: rgba(255, 255, 255, 0.18); stroke-dasharray: none; }
+.hp-footer-planet { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.2; }
+.hp-footer-sat { fill: #fff; filter: drop-shadow(0 0 6px rgba(140, 192, 222, 0.95)); }
+.hp-footer-sat--static { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-footer-sat--moving { display: none; }
+  .hp-footer-sat--static { display: inline; }
+}
+.hp-footer-word {
+  position: absolute; z-index: 0; left: 50%; bottom: -0.2em; transform: translateX(-50%);
+  font-size: clamp(5rem, 17vw, 15rem); font-weight: 800; line-height: 1; letter-spacing: 0.04em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.12); pointer-events: none; user-select: none;
+}
+
+/* Hàng trên: logo CubeSat trắng (không khung) + tên + mô tả hai dòng */
+.hp-footer-top { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
+.hp-footer-brand { display: flex; align-items: center; gap: clamp(16px, 2vw, 24px); }
+.hp-footer-logo { display: block; flex: none; width: clamp(64px, 7vw, 88px); height: auto; transform: scaleY(-1); filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25)); }
+.hp-footer-brand strong { display: block; font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 800; letter-spacing: 0.01em; }
+.hp-footer-brand p { margin: 4px 0 0; color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; line-height: 1.55; }
+
+/* Ba cột liên kết */
+.hp-footer-cols {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(24px, 4vw, 56px);
+  margin-top: clamp(28px, 4vw, 48px); padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.hp-footer-cols h2 { margin: 0 0 14px; color: #8cc0de; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.hp-footer-cols ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hp-footer-cols a { display: inline-flex; align-items: baseline; gap: 10px; color: rgba(255, 255, 255, 0.88); font-size: 1rem; font-weight: 400; transition: color 0.15s, transform 0.15s; }
+.hp-footer-cols a:hover { color: #fff; transform: translateX(3px); }
+.hp-footer-labs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.hp-footer-labs a span { flex: none; color: #8cc0de; font-size: 0.82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Truy cập + Liên kết cùng dịch sang phải một khoảng như nhau: tăng khoảng cách với cột Lab, giữ khoảng cách giữa hai cột */
+.hp-footer-cols > :nth-child(n + 2) { margin-left: clamp(16px, 3.5vw, 56px); }
+
+/* Dòng bản quyền */
+.hp-footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+  margin-top: clamp(28px, 4vw, 44px); padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.62); font-size: 0.8rem;
+}
+.hp-footer-bottom small { font-size: inherit; }
+
+@media (max-width: 860px) {
+  .hp-footer-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hp-footer-cols > :first-child { grid-column: 1 / -1; }
+  .hp-footer-cols > :nth-child(n + 2) { margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .hp-footer-cols { grid-template-columns: minmax(0, 1fr); }
+  .hp-footer-labs { grid-template-columns: minmax(0, 1fr); }
+  .hp-footer-orbit { width: 120%; right: -40%; opacity: 0.35; }
+}
+
+/* Scroll reveal: elements start lowered and transparent, then rise in when visible. */
+.hp [data-reveal] {
+  opacity: 0;
+  transform: translateY(36px) scale(0.97);
+  transition: opacity 0.7s var(--ease-out, ease-out) var(--reveal-delay, 0ms),
+    transform 0.7s var(--ease-out, ease-out) var(--reveal-delay, 0ms),
+    box-shadow 0.25s var(--ease-out, ease-out), border-color 0.25s;
+}
+
+.hp [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.hp-card[data-reveal].is-visible:hover {
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .hp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hp {
+    padding: 14px 14px 64px;
+  }
+
+  .hp-hero {
+    border-radius: 24px;
+  }
+
+  .hp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hp-card-foot {
+    flex-wrap: wrap;
+  }
+}

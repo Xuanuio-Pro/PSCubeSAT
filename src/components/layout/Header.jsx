@@ -7,12 +7,11 @@ import { searchLabs } from './header-search';
 import { usePlayerSidebarMounted } from './player-chrome';
 import '../classes/classes.css';
 import logoSvg from '../../assets/logo.svg';
-import notificationIcon from '../../assets/lab-ui/Notification 1.svg';
+import textLogo from '../../assets/cubeSAT LMS Text_Logo.svg';
+import notificationIcon from '../../assets/lab-ui/icon-notification-outline.svg';
 import {
   HomeIcon,
   SearchIcon,
-  BellIcon,
-  MessageIcon,
   UserIcon,
   ChevronDownIcon,
   MenuIcon,
@@ -78,7 +77,7 @@ function HeaderSearch({ className = '', placeholder, onPick = undefined }) {
   );
 }
 
-export default function Header() {
+export default function Header({ inline = false } = {}) {
   const location = useLocation();
   const navigate = useNavigate();
   const serial = useContext(SerialContext) || NO_SERIAL;
@@ -115,42 +114,35 @@ export default function Header() {
   const signOut = () => logout().then(() => navigate('/'));
 
   return (
-    <header className={`header${isLearningRoute ? ' is-lab-route is-fig' : ''}${isLmsRoute ? ' is-lms' : ''}`}>
+    <header className={`header${isLearningRoute ? ' is-lab-route is-fig' : ''}${isLmsRoute ? ' is-lms' : ''}${inline ? ' is-inline' : ''}`}>
       <Link to="/" className="header-logo" aria-label="PTIT CubeSat LMS — Trang chủ">
         <img src={logoSvg} alt="" />
-        <span className="header-wordmark"><strong>CubeSAT</strong><small>PTIT LMS</small></span>
+        {/* Trang chủ: dùng chữ-logo "cubeSAT PTIT LMS" của sidebar (file trắng, tô #094174 bằng mask) thay cho chữ thường. */}
+        {inline
+          ? <span className="header-text-logo" aria-hidden="true" style={{ WebkitMaskImage: `url("${textLogo}")`, maskImage: `url("${textLogo}")` }} />
+          : <span className="header-wordmark"><strong>CubeSAT</strong><small>PTIT LMS</small></span>}
       </Link>
 
-      <HeaderSearch placeholder={lab ? 'Tìm bài lab…' : 'Tìm lab (vd. GPS, năng lượng)…'} />
+      {/* Header trang chủ (inline) chỉ giữ nút "LAB" và khối tài khoản / đăng nhập. */}
+      {!inline && <HeaderSearch placeholder={lab ? 'Tìm bài lab…' : 'Tìm lab (vd. GPS, năng lượng)…'} />}
 
       <div className="header-actions">
-        {classMode && <Link to="/classes" className="header-class-link header-desktop-only">Lớp học</Link>}
-        {!classMode && user?.role === 'admin' && <Link to="/admin/users" className="header-class-link header-desktop-only">Tài khoản</Link>}
-        <Link to="/" className="header-icon-action header-route-action" aria-label="Trang chủ" title="Trang chủ">
+        {/* Trên thanh header của trang học không có nút "Lớp học" (vẫn có trong menu tài khoản). */}
+        {classMode && !isLearningRoute && !inline && <Link to="/classes" className="header-class-link header-desktop-only">Lớp học</Link>}
+        {!classMode && user?.role === 'admin' && !inline && <Link to="/admin/users" className="header-class-link header-desktop-only">Tài khoản</Link>}
+        {!inline && <Link to="/" className="header-icon-action header-route-action" aria-label="Trang chủ" title="Trang chủ">
           <HomeIcon size={17} />
-        </Link>
-        <Link to="/lab0" className="header-text-action header-route-action header-secondary-action header-desktop-only" title="Danh sách bài lab">Bài Lab</Link>
+        </Link>}
+        <Link to="/lab0" className="header-text-action header-route-action header-secondary-action header-desktop-only" title="Danh sách bài lab">{inline ? 'LAB' : 'Bài Lab'}</Link>
         {lab && isLearningRoute && !serial.missing && (
           <span className="header-lab-tools">
-            {lab.id === 0 ? (
-              <SerialConnectButton className="header-lab-message" {...serialProps}>
-                <img src={notificationIcon} alt="" className="header-notification-icon" draggable="false" />
-                <span className="header-serial-indicator" aria-hidden="true" />
-              </SerialConnectButton>
-            ) : (
-              <>
-                <button type="button" className="header-icon-action header-lab-alert" aria-label="Thông báo" title="Thông báo">
-                  <BellIcon size={18} />
-                </button>
-                <SerialConnectButton className="header-lab-message" {...serialProps}>
-                  <MessageIcon size={18} />
-                  <span className="header-serial-indicator" aria-hidden="true" />
-                </SerialConnectButton>
-              </>
-            )}
+            {/* Một nút duy nhất ở mọi lab: icon chuông chuẩn (cùng icon chuông của khung code), giữ chức năng kết nối Serial. */}
+            <SerialConnectButton className="header-lab-message" {...serialProps}>
+              <img src={notificationIcon} alt="" className="header-notification-icon" draggable="false" />
+            </SerialConnectButton>
           </span>
         )}
-        {!isLearningRoute && !serial.missing && (
+        {!isLearningRoute && !inline && !serial.missing && (
           <SerialConnectButton className="header-serial-action" {...serialProps}>
             <span className="header-serial-dot" />
           </SerialConnectButton>
