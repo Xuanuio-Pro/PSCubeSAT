@@ -146,7 +146,7 @@ class SampleQuestionLoaderTests(unittest.TestCase):
             default_policy("quiz"),
             {
                 "num_questions": 5,
-                "pass_score": 4,
+                "pass_score": 3,
                 "time_limit_minutes": 10,
                 "max_attempts": None,
                 "cooldown_minutes": 0,
@@ -155,8 +155,8 @@ class SampleQuestionLoaderTests(unittest.TestCase):
         self.assertEqual(
             default_policy("labtest"),
             {
-                "num_questions": 20,
-                "pass_score": 16,
+                "num_questions": 10,
+                "pass_score": 8,
                 "time_limit_minutes": 20,
                 "max_attempts": 5,
                 "cooldown_minutes": 30,
@@ -208,7 +208,7 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
                 q01["content"]["cooldown_minutes"],
                 q01["content"]["num_questions"],
             ),
-            (10, 4, None, 0, 5),
+            (10, 3, None, 0, 5),
         )
         self.assertTrue(lt0["enabled"])
         self.assertTrue(lt0["required"])
@@ -220,7 +220,7 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
                 lt0["content"]["cooldown_minutes"],
                 lt0["content"]["num_questions"],
             ),
-            (20, 16, 5, 30, 20),
+            (20, 8, 5, 30, 10),
         )
 
         # Concurrent bank GETs (like opening ClassCurriculumPage) seed safely with no duplicates.
@@ -246,7 +246,7 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(bank["policy"]["num_questions"], 5)
         self.assertEqual(lt_bank["status"], "draft")
         self.assertEqual(lt_bank["approved_count"], 200)
-        self.assertEqual(lt_bank["policy"]["num_questions"], 20)
+        self.assertEqual(lt_bank["policy"]["num_questions"], 10)
         self.assertEqual(lt_bank["policy"]["max_attempts"], 5)
         self.assertEqual(lt_bank["policy"]["cooldown_minutes"], 30)
 
@@ -364,14 +364,14 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
         ):
             self.assertNotIn(private_key, student_q01["content"])
 
-        # Student starts quiz-0-1 (5 random questions from 110), answers without leaking solutions, and passes 4/5+.
+        # Student starts quiz-0-1 (5 random questions from 110), answers without leaking solutions, and passes 3/5+.
         started = await self.call(
             4, "POST", f"{self.base}/lessons/quiz-0-1/attempts", {"idempotency_key": str(uuid4())}
         )
         self.assertEqual(started.status_code, 200, started.text)
         attempt = started.json()
         self.assertEqual(len(attempt["items"]), 5)
-        self.assertEqual(attempt["policy"]["pass_score"], 4)
+        self.assertEqual(attempt["policy"]["pass_score"], 3)
         self.assertNotIn("correct_choice_id", started.text)
         self.assertNotIn("explanation", started.text)
 
@@ -400,14 +400,14 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sub_res.json()["score"], 5)
         self.assertTrue(sub_res.json()["passed"])
 
-        # Now Lab Test 0 unlocks (20 random questions from 200, pass 16/20, 20 min).
+        # Now Lab Test 0 unlocks (10 random questions from 200, pass 8/10, 20 min).
         lt_start = await self.call(
             4, "POST", f"{self.base}/labs/0/attempts", {"idempotency_key": str(uuid4())}
         )
         self.assertEqual(lt_start.status_code, 200, lt_start.text)
         lt_attempt = lt_start.json()
-        self.assertEqual(len(lt_attempt["items"]), 20)
-        self.assertEqual(lt_attempt["policy"]["pass_score"], 16)
+        self.assertEqual(len(lt_attempt["items"]), 10)
+        self.assertEqual(lt_attempt["policy"]["pass_score"], 8)
         self.assertEqual(lt_attempt["policy"]["time_limit_minutes"], 20)
         self.assertNotIn("correct_choice_id", lt_start.text)
 
@@ -582,15 +582,19 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
             p_q01.num_questions, p_q01.pass_score, p_q01.time_limit_minutes = 3, 2, 10
             p_q02 = await db.get(QuizPolicy, (self.fixture.class_a, "quiz-0-2"))
             p_q02.num_questions, p_q02.pass_score, p_q02.time_limit_minutes = 4, 3, 12
+            p_q03 = await db.get(QuizPolicy, (self.fixture.class_a, "quiz-0-3"))
+            p_q03.num_questions, p_q03.pass_score, p_q03.time_limit_minutes = 5, 4, 10
             p_lt0 = await db.get(QuizPolicy, (self.fixture.class_a, "labtest-0"))
             p_lt0.num_questions, p_lt0.pass_score, p_lt0.time_limit_minutes = 10, 8, 15
+            p_lt1 = await db.get(QuizPolicy, (self.fixture.class_a, "labtest-1"))
+            p_lt1.num_questions, p_lt1.pass_score, p_lt1.time_limit_minutes = 20, 16, 20
             await db.commit()
 
             report = await refresh_default_banks_for_class(
                 db, self.fixture.class_a, actor_id=2, commit=True
             )
             self.assertEqual(report["refreshed_banks"], 1)
-            self.assertEqual(report["updated_policies"], 2)
+            self.assertEqual(report["updated_policies"], 4)
 
             # Old published bank version stayed intact; a new published version+1 replaced legacy prompt cleanly.
             q01_versions = list(
@@ -620,17 +624,19 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("Câu hỏi riêng do giảng viên soạn trước đợt cập nhật?", new_prompts)
             self.assertNotIn(LEGACY_GENERIC_PROMPT_TEXTS[0], new_prompts)
 
-            # Uncustomized policies migrated to 5/4/10 and 20/16/20; customized policy (4/3/12) untouched.
+            # Uncustomized policies migrated to 5/3/10 and 10/8/20; customized policy (4/3/12) untouched.
             refreshed_q01 = await db.get(QuizPolicy, (self.fixture.class_a, "quiz-0-1"))
             refreshed_q02 = await db.get(QuizPolicy, (self.fixture.class_a, "quiz-0-2"))
+            refreshed_q03 = await db.get(QuizPolicy, (self.fixture.class_a, "quiz-0-3"))
             refreshed_lt0 = await db.get(QuizPolicy, (self.fixture.class_a, "labtest-0"))
+            refreshed_lt1 = await db.get(QuizPolicy, (self.fixture.class_a, "labtest-1"))
             self.assertEqual(
                 (
                     refreshed_q01.num_questions,
                     refreshed_q01.pass_score,
                     refreshed_q01.time_limit_minutes,
                 ),
-                (5, 4, 10),
+                (5, 3, 10),
             )
             self.assertEqual(refreshed_q01.bank_id, q01_versions[1].id)
             self.assertEqual(
@@ -643,11 +649,27 @@ class DefaultClassSampleBanksTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(
                 (
+                    refreshed_q03.num_questions,
+                    refreshed_q03.pass_score,
+                    refreshed_q03.time_limit_minutes,
+                ),
+                (5, 3, 10),
+            )
+            self.assertEqual(
+                (
                     refreshed_lt0.num_questions,
                     refreshed_lt0.pass_score,
                     refreshed_lt0.time_limit_minutes,
                 ),
-                (20, 16, 20),
+                (10, 8, 20),
+            )
+            self.assertEqual(
+                (
+                    refreshed_lt1.num_questions,
+                    refreshed_lt1.pass_score,
+                    refreshed_lt1.time_limit_minutes,
+                ),
+                (10, 8, 20),
             )
 
             # Re-running refresh is idempotent.
@@ -894,7 +916,7 @@ class Migration0021UnitTests(unittest.TestCase):
                 self.assertEqual(c1_lt0, [("approved",)] * 200)
                 self.assertEqual(c2_lt0, [("existing-q",)])
                 self.assertEqual(c2_lt1, [])
-                self.assertEqual(tuple(p1), (20, 16, 20))
+                self.assertEqual(tuple(p1), (10, 8, 20))
                 self.assertEqual(tuple(p2), (5, 3, 12))
 
                 with sync_engine.begin() as conn:
@@ -948,7 +970,7 @@ class Migration0021UnitTests(unittest.TestCase):
                                 )
                             ).one()
                         ),
-                        (20, 16, 20),
+                        (10, 8, 20),
                     )
                     self.assertEqual(
                         tuple(

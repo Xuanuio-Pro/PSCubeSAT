@@ -173,7 +173,7 @@ class PolicyInput(RevisionInput):
     # Kept for compatibility; attempts always use every approved question.
     num_questions: int = Field(default=5, ge=1, le=200)
     time_limit_minutes: int = Field(default=10, ge=1, le=180)
-    pass_score: int = Field(default=4, ge=1, le=200)
+    pass_score: int = Field(default=3, ge=1, le=200)
     max_attempts: int | None = Field(default=5, ge=1, le=100)
     cooldown_minutes: int = Field(default=0, ge=0, le=1440)
     score_rule: Literal["highest"] = "highest"

@@ -143,7 +143,7 @@ const labs = LABS.map(lab => {
     ...(labtestSource?.description ? { description: labtestSource.description } : {}),
   };
   lessons.push({ id: `labtest-${lab.id}`, lab_id: lab.id, type: 'labtest', order_no: lessons.length, title: labtestSource?.description ? labtestSource.title : `Kiểm tra cuối Lab ${lab.id}`,
-    content: labtestContent, completion_rule: { kind: 'quiz_pass', pass_score: 4 }, preview_allowed: false, default_enabled: false, default_required: false });
+    content: labtestContent, completion_rule: { kind: 'quiz_pass', pass_score: 8 }, preview_allowed: false, default_enabled: false, default_required: false });
   return { id: lab.id, order_no: lab.id, title: lab.title,
     objectives: lab.description, estimated_minutes: 0, groups: objectives[lab.id][0].split('|').filter(Boolean), evidence: objectives[lab.id][1], lessons };
 });

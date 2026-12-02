@@ -1,7 +1,7 @@
 {
   "course_id": "cubesat",
   "course_title": "CubeSAT Learning Platform",
-  "source_hash": "e9a9969e63ba6164fa7824bbfecc0f5404391bb0a8e94ed171c2773d35e4f2da",
+  "source_hash": "e0248b025d4a79485b014a26ae54870cd63f5ac729817ada0a693854253a8708",
   "labs": [
     {
       "id": 0,
@@ -231,7 +231,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -1024,7 +1024,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -1328,7 +1328,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -1893,7 +1893,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -2777,7 +2777,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -3159,7 +3159,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -3438,7 +3438,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -3769,7 +3769,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,
@@ -4052,7 +4052,7 @@
           },
           "completion_rule": {
             "kind": "quiz_pass",
-            "pass_score": 4
+            "pass_score": 8
           },
           "preview_allowed": false,
           "default_enabled": false,

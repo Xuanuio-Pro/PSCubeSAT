@@ -522,9 +522,9 @@ class QuizAPITests(unittest.IsolatedAsyncioTestCase):
         await self.correct(attempt)
         submitted = await self.call(4, "POST", f"/api/attempts/{attempt['id']}/submit")
         self.assertEqual(submitted.status_code, 200, submitted.text)
-        # Every approved question is on the paper: 20 were approved, so 20 are answered.
-        self.assertEqual(len(attempt["items"]), 20)
-        self.assertEqual(submitted.json()["score"], 20)
+        # 20 were approved; the default Lab Test policy draws 10 of them, all answered correctly.
+        self.assertEqual(len(attempt["items"]), 10)
+        self.assertEqual(submitted.json()["score"], 10)
 
     async def submit_attempt(self, *, correct):
         attempt = (await self.start()).json()
