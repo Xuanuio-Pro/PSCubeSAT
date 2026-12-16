@@ -106,7 +106,15 @@ class ReportAPITests(unittest.IsolatedAsyncioTestCase):
         # Rollback never widens access: the student stays off the legacy path.
         self.assertEqual((await self.call(4, "GET", legacy)).status_code, 403)
         config = (await self.call(4, "GET", "/api/lms/config")).json()
-        self.assertEqual(config, {"class_mode": True, "legacy_allowed": False})
+        self.assertEqual(
+            config,
+            {
+                "class_mode": True,
+                "legacy_allowed": False,
+                "has_classes": True,
+                "lab0_only": False,
+            },
+        )
         self.assertEqual((await self.entry())["target"], "experience")
         await self.mode("off")
         self.assertEqual((await self.call(4, "GET", self.base + "/learning-path")).status_code, 403)
@@ -184,6 +192,10 @@ class ReportAPITests(unittest.IsolatedAsyncioTestCase):
         removed = (await self.call(2, "GET", self.base + "/reports")).json()
         self.assertEqual(removed["students"][0]["membership_status"], "removed")
         self.assertEqual(removed["summary"]["active_students"], 0)
+        # Once removed from the class, the student can only access Lab 0 progress and not Lab 1 or /classes.
+        self.assertEqual((await self.call(4, "POST", "/api/progress/0/doc-viewed")).status_code, 200)
+        self.assertEqual((await self.call(4, "POST", "/api/progress/1/doc-viewed")).status_code, 403)
+        self.assertEqual((await self.call(4, "GET", "/api/classes")).status_code, 403)
 
     async def test_class_list_cards_show_head_count_and_average_to_managers_only(self):
         await self.learning.complete(0)

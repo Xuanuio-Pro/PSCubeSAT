@@ -49,6 +49,55 @@ async def legacy_restricted(db: AsyncSession, user: User | None) -> bool:
     return row is not None
 
 
+async def user_has_accessible_class(db: AsyncSession, user: User | None) -> bool:
+    """True if staff or student enrolled in at least one active/archived non-draft LMS class."""
+    if user is None:
+        return False
+    role = getattr(user, "role", None)
+    if role in (UserRole.admin, UserRole.teacher):
+        return True
+    row = (
+        await db.execute(
+            select(ClassMembership.id)
+            .join(Classroom, Classroom.id == ClassMembership.class_id)
+            .where(
+                ClassMembership.user_id == user.id,
+                ClassMembership.role == MembershipRole.student,
+                ClassMembership.status == MembershipStatus.active,
+                Classroom.status != ClassStatus.draft,
+                Classroom.lms_mode.in_(("enabled", "read_only")),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    return row is not None
+
+
+async def is_lab0_only_student(db: AsyncSession, user: User | None) -> bool:
+    """Students not enrolled in any pilot or rollback class may only access Lab 0 when class mode is on."""
+    if not get_settings().lms_class_mode:
+        return False
+    if user is None or getattr(user, "role", None) != UserRole.user:
+        return False
+    if await legacy_restricted(db, user):
+        return False
+    rollback_row = (
+        await db.execute(
+            select(ClassMembership.id)
+            .join(Classroom, Classroom.id == ClassMembership.class_id)
+            .where(
+                ClassMembership.user_id == user.id,
+                ClassMembership.role == MembershipRole.student,
+                ClassMembership.status == MembershipStatus.active,
+                Classroom.status == ClassStatus.active,
+                Classroom.lms_mode == "off",
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    return rollback_row is None
+
+
 async def require_legacy_allowed(
     user: User = Depends(get_required_user), db: AsyncSession = Depends(get_db)
 ):

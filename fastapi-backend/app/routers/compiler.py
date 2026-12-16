@@ -15,7 +15,7 @@ from app.services import artifacts, compiler_svc
 from app.services.auth import get_current_user, get_required_user
 from app.services.curriculum_access import class_lesson
 from app.services.lab1 import BOARD_PROFILES, get_template
-from app.services.permissions import legacy_restricted
+from app.services.permissions import is_lab0_only_student, legacy_restricted
 from app.services.progress import ProgressService
 
 router = APIRouter(prefix="/api", tags=["compiler"], dependencies=[Depends(get_required_user)])
@@ -53,7 +53,7 @@ async def lab1_template(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
-    if await legacy_restricted(db, current_user):
+    if await legacy_restricted(db, current_user) or await is_lab0_only_student(db, current_user):
         raise LMSError(403, "MEMBERSHIP_REQUIRED", "Tải mã mẫu từ bài thực hành trong lớp.")
     return get_template(board)
 
@@ -78,6 +78,7 @@ async def compile_code(
         req.class_id is not None
         or req.lesson_id is not None
         or await legacy_restricted(db, current_user)
+        or await is_lab0_only_student(db, current_user)
     )
     if class_build:
         if not req.class_id or not req.lesson_id:

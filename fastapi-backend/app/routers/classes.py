@@ -5,6 +5,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.lms_errors import LMSError
 from app.db import get_db
 from app.models.tables import (
     ClassMembership,
@@ -34,10 +35,12 @@ from app.services.curriculum_access import lab_entry as resolve_lab_entry
 from app.services.reports import class_card_summary
 from app.services.permissions import (
     ClassAccess,
+    is_lab0_only_student,
     legacy_restricted,
     require_class_member,
     require_lms_enabled,
     require_system_role,
+    user_has_accessible_class,
 )
 
 config_router = APIRouter(prefix="/api/lms", tags=["classes"])
@@ -55,9 +58,12 @@ read_members = require_class_member(roles=[MembershipRole.teacher])
 
 @config_router.get("/config")
 async def config(user: User = Depends(get_required_user), db: AsyncSession = Depends(get_db)):
+    class_mode = get_settings().lms_class_mode
     return {
-        "class_mode": get_settings().lms_class_mode,
+        "class_mode": class_mode,
         "legacy_allowed": not await legacy_restricted(db, user),
+        "has_classes": (await user_has_accessible_class(db, user)) if class_mode else False,
+        "lab0_only": await is_lab0_only_student(db, user),
     }
 
 
@@ -80,6 +86,12 @@ async def list_classes(
     user: User = Depends(get_required_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if user.role == UserRole.user and not await user_has_accessible_class(db, user):
+        raise LMSError(
+            403,
+            "MEMBERSHIP_REQUIRED",
+            "Bạn chưa tham gia lớp học nào. Vui lòng liên hệ giảng viên để được thêm vào lớp.",
+        )
     query = select(Classroom, ClassMembership.role).outerjoin(
         ClassMembership,
         and_(
@@ -90,7 +102,9 @@ async def list_classes(
     )
     if user.role != UserRole.admin:
         student = and_(
-            ClassMembership.role == MembershipRole.student, Classroom.status != ClassStatus.draft
+            ClassMembership.role == MembershipRole.student,
+            Classroom.status != ClassStatus.draft,
+            Classroom.lms_mode.in_(("enabled", "read_only")),
         )
         query = query.where(
             or_(student, ClassMembership.role == MembershipRole.teacher)
