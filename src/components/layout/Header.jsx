@@ -36,12 +36,12 @@ function SerialConnectButton({ className, isConnected, serialSupport, onToggle, 
   );
 }
 
-function HeaderSearch({ className = '', placeholder, onPick = undefined }) {
+function HeaderSearch({ className = '', placeholder, lab0Only = false, onPick = undefined }) {
   const navigate = useNavigate();
   const listId = useId();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const results = useMemo(() => searchLabs(query), [query]);
+  const results = useMemo(() => searchLabs(query, { lab0Only }), [query, lab0Only]);
   const go = lab => { setQuery(''); setOpen(false); onPick?.(); navigate(`/${lab.slug}`); };
   return (
     <form
@@ -82,7 +82,8 @@ export default function Header({ inline = false } = {}) {
   const navigate = useNavigate();
   const serial = useContext(SerialContext) || NO_SERIAL;
   const { isConnected, connect, disconnect, serialSupport } = serial;
-  const { user, logout, classMode } = useAuth();
+  const { user, logout, classMode, hasClasses, lab0Only } = useAuth();
+  const canOpenClasses = Boolean(classMode && user && hasClasses);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const lab = getLabBySlug(location.pathname.replace('/', ''));
@@ -124,11 +125,11 @@ export default function Header({ inline = false } = {}) {
       </Link>
 
       {/* Header trang chủ (inline) chỉ giữ nút "LAB" và khối tài khoản / đăng nhập. */}
-      {!inline && <HeaderSearch placeholder={lab ? 'Tìm bài lab…' : 'Tìm lab (vd. GPS, năng lượng)…'} />}
+      {!inline && <HeaderSearch placeholder={lab ? 'Tìm bài lab…' : 'Tìm lab (vd. GPS, năng lượng)…'} lab0Only={lab0Only} />}
 
       <div className="header-actions">
         {/* Trên thanh header của trang học không có nút "Lớp học" (vẫn có trong menu tài khoản). */}
-        {classMode && !isLearningRoute && !inline && <Link to="/classes" className="header-class-link header-desktop-only">Lớp học</Link>}
+        {canOpenClasses && !isLearningRoute && !inline && <Link to="/classes" className="header-class-link header-desktop-only">Lớp học</Link>}
         {!classMode && user?.role === 'admin' && !inline && <Link to="/admin/users" className="header-class-link header-desktop-only">Tài khoản</Link>}
         {!inline && <Link to="/" className="header-icon-action header-route-action" aria-label="Trang chủ" title="Trang chủ">
           <HomeIcon size={17} />
@@ -158,7 +159,7 @@ export default function Header({ inline = false } = {}) {
               </summary>
               <div className="header-account-popover">
                 <Link to="/">Trang chủ</Link>
-                {classMode && <Link to="/classes">Lớp học của tôi</Link>}
+                {canOpenClasses && <Link to="/classes">Lớp học của tôi</Link>}
                 <Link to="/profile">Hồ sơ</Link>
                 <button type="button" onClick={signOut}>Đăng xuất</button>
               </div>
@@ -193,10 +194,10 @@ export default function Header({ inline = false } = {}) {
             </button>
             {menuOpen && (
               <nav id="header-mobile-menu" className="header-mobile-menu" aria-label="Menu chính">
-                <HeaderSearch className="header-search--menu" placeholder="Tìm lab…" onPick={() => setMenuOpen(false)} />
+                <HeaderSearch className="header-search--menu" placeholder="Tìm lab…" lab0Only={lab0Only} onPick={() => setMenuOpen(false)} />
                 {user && <p className="header-mobile-user">{user.full_name || user.email}</p>}
                 <Link to="/">Trang chủ</Link>
-                {classMode && user && <Link to="/classes">Lớp học của tôi</Link>}
+                {canOpenClasses && <Link to="/classes">Lớp học của tôi</Link>}
                 {!classMode && user?.role === 'admin' && <Link to="/admin/users">Tài khoản</Link>}
                 <Link to="/lab0">Bài Lab</Link>
                 {user ? <>

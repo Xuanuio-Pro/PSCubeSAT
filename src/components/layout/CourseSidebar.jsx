@@ -12,7 +12,7 @@ import { useRegisterPlayerSidebar } from './player-chrome';
 
 const lessonUrl = (slug, id) => `/${slug}?lesson=${encodeURIComponent(id)}`;
 
-export default function CourseSidebar({ labs, currentLabId, activeLesson, onSelectLesson, progress = [], userRole }) {
+export default function CourseSidebar({ labs, currentLabId, activeLesson, onSelectLesson, progress = [], userRole, unlockAllLessons = false }) {
   useRegisterPlayerSidebar();
   const navigate = useNavigate();
   const [expandedLab, setExpandedLab] = useState(currentLabId);
@@ -114,7 +114,7 @@ export default function CourseSidebar({ labs, currentLabId, activeLesson, onSele
                       const completed = Boolean(states[lesson.id]?.completed);
                       const inProgress = !completed && Boolean(states[lesson.id]?.started_at);
                       const firstIncomplete = lessons.findIndex(item => isSequentialLesson(item) && !states[item.id]?.completed);
-                      const locked = !isPrivileged && (labState.status === 'locked' || (firstIncomplete >= 0 && index > firstIncomplete && !completed));
+                      const locked = !(isPrivileged || unlockAllLessons) && (labState.status === 'locked' || (firstIncomplete >= 0 && index > firstIncomplete && !completed));
                       const lessonStatus = completed ? 'completed' : locked ? 'locked' : inProgress || isLessonActive ? 'in-progress' : 'available';
                       return (
                         <button

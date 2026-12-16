@@ -27,7 +27,11 @@ from app.services.course_configuration import configuration, preview_curriculum
 from app.services.curriculum_access import source_access
 from app.services.curriculum_seed import read_seed
 from app.services.exam_import import shuffle_true_false_choices
-from app.services.permissions import legacy_restricted, require_class_member
+from app.services.permissions import (
+    is_lab0_only_student,
+    legacy_restricted,
+    require_class_member,
+)
 from app.services.sample_questions import default_policy, sample_questions_for
 
 router = APIRouter(
@@ -47,7 +51,12 @@ async def exercises(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_required_user),
 ):
-    if class_id is not None and get_settings().lms_class_mode or await legacy_restricted(db, user):
+    if (
+        class_id is not None
+        and get_settings().lms_class_mode
+        or await legacy_restricted(db, user)
+        or await is_lab0_only_student(db, user)
+    ):
         if class_id is not None:
             access = await require_class_member()(class_id=class_id, user=user, db=db)
             config = await configuration(db, access, student_view=True)
@@ -77,7 +86,12 @@ async def source(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_required_user),
 ):
-    if class_id is not None and get_settings().lms_class_mode or await legacy_restricted(db, user):
+    if (
+        class_id is not None
+        and get_settings().lms_class_mode
+        or await legacy_restricted(db, user)
+        or await is_lab0_only_student(db, user)
+    ):
         await source_access(db, user, class_id, exercise_id)
     exercise = next((item for item in catalog()["exercises"] if item["id"] == exercise_id), None)
     if exercise is None:
@@ -101,7 +115,10 @@ async def source(
 async def legacy(db: AsyncSession = Depends(get_db), user: User = Depends(get_required_user)):
     if await legacy_restricted(db, user):
         raise LMSError(403, "MEMBERSHIP_REQUIRED", "Hãy mở chương trình học từ lớp của bạn.")
-    return read_seed()["legacy"]
+    labs = read_seed()["legacy"]
+    if await is_lab0_only_student(db, user):
+        return [item for item in labs if item["id"] == 0]
+    return labs
 
 
 class LegacyQuizGradeRequest(BaseModel):
@@ -161,14 +178,24 @@ def _grade_legacy_answer(question: dict, raw_answer: str | None) -> bool:
         return False
 
 
+async def _require_legacy_lab_access(db: AsyncSession, user: User, lab_id: int) -> None:
+    if await legacy_restricted(db, user):
+        raise LMSError(403, "MEMBERSHIP_REQUIRED", "Hãy mở chương trình học từ lớp của bạn.")
+    if lab_id != 0 and await is_lab0_only_student(db, user):
+        raise LMSError(
+            403,
+            "MEMBERSHIP_REQUIRED",
+            "Bạn chưa tham gia lớp học nào. Hiện tại chỉ có thể làm bài kiểm tra của Lab 0.",
+        )
+
+
 @router.get("/legacy/labs/{lab_id}/questions")
 async def legacy_lab_questions(
     lab_id: int,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_required_user),
 ):
-    if await legacy_restricted(db, user):
-        raise LMSError(403, "MEMBERSHIP_REQUIRED", "Hãy mở chương trình học từ lớp của bạn.")
+    await _require_legacy_lab_access(db, user, lab_id)
     labs = read_seed()["labs"]
     lab = next((item for item in labs if item["id"] == lab_id), None)
     if lab is None:
@@ -204,8 +231,7 @@ async def legacy_draw_quiz(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_required_user),
 ):
-    if await legacy_restricted(db, user):
-        raise LMSError(403, "MEMBERSHIP_REQUIRED", "Hãy mở chương trình học từ lớp của bạn.")
+    await _require_legacy_lab_access(db, user, lab_id)
     lesson, kind, quiz_index = _legacy_quiz_meta(lab_id, lesson_id)
     pool = sample_questions_for(lab_id, lesson_id, quiz_index=quiz_index)
     if not pool:
@@ -248,8 +274,7 @@ async def legacy_grade_quiz(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_required_user),
 ):
-    if await legacy_restricted(db, user):
-        raise LMSError(403, "MEMBERSHIP_REQUIRED", "Hãy mở chương trình học từ lớp của bạn.")
+    await _require_legacy_lab_access(db, user, lab_id)
     _lesson, kind, quiz_index = _legacy_quiz_meta(lab_id, lesson_id)
     pool = sample_questions_for(lab_id, lesson_id, quiz_index=quiz_index)
     by_qid = {_legacy_question_id(q["prompt"]): q for q in pool}

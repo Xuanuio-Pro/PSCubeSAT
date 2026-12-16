@@ -235,6 +235,18 @@ class CurriculumAPITests(unittest.IsolatedAsyncioTestCase):
             (await self.call(4, "GET", f"/api/classes/{self.class_a}/curriculum")).status_code, 403
         )
         self.assertEqual((await self.call(4, "GET", "/api/curriculum/preview")).status_code, 200)
+        # Unenrolled student can view Lab 0 legacy curriculum only, never Lab 1-8 or /classes.
+        legacy_labs = await self.call(4, "GET", "/api/curriculum/legacy")
+        self.assertEqual(legacy_labs.status_code, 200, legacy_labs.text)
+        self.assertEqual([item["id"] for item in legacy_labs.json()], [0])
+        self.assertEqual((await self.call(4, "GET", "/api/labs/1/template")).status_code, 403)
+        self.assertEqual(
+            (await self.call(4, "GET", "/api/curriculum/exercises/Lab2-01a_Battery_I2C/source")).status_code,
+            403,
+        )
+        ex_res = await self.call(4, "GET", "/api/curriculum/exercises")
+        self.assertEqual(ex_res.status_code, 200)
+        self.assertEqual(ex_res.json()["exercises"], [])
 
     async def test_student_cannot_get_draft_edit_or_publish(self):
         body = settings_payload(await self.draft())
