@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginDestination } from '../contexts/auth-session';
 import AuthLayout from '../components/common/AuthLayout';
 import PasswordInput from '../components/common/PasswordInput';
+import AuthFieldError from '../components/common/AuthFieldError';
 import GoogleSignIn from '../components/common/GoogleSignIn';
 import ResendVerification from '../components/common/ResendVerification';
 import { useAuth } from '../contexts/auth-api';
@@ -53,11 +54,13 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout>
-      <h1 className="auth-title">Chào mừng trở lại</h1>
-      <p className="auth-subtitle">Đăng nhập để tiếp tục lộ trình học CubeSat</p>
+    <AuthLayout mode="login">
+      <header className="auth-fig-head">
+        <h1 className="auth-title">Chào mừng trở lại</h1>
+        <p className="auth-subtitle">Vui lòng đăng nhập để tiếp tục lộ trình học CubeSat</p>
+      </header>
 
-      <GoogleSignIn remember={remember} />
+      <div className="auth-fig-google"><GoogleSignIn remember={remember} /></div>
 
       <div className="auth-divider">Hoặc</div>
 
@@ -71,14 +74,14 @@ export default function LoginPage() {
               required
               maxLength={200}
               autoComplete="username"
-              placeholder="sinhvien@ptit.edu.vn"
+              placeholder="yourname@company.com"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'login-email-error' : undefined}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          {errors.email && <div id="login-email-error" className="auth-error-text" role="alert">⚠ {errors.email}</div>}
+          {errors.email && <AuthFieldError id="login-email-error">{errors.email}</AuthFieldError>}
         </div>
 
         <div className="auth-field">
@@ -94,14 +97,14 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {errors.password && <div id="login-password-error" className="auth-error-text" role="alert">⚠ {errors.password}</div>}
+          {errors.password && <AuthFieldError id="login-password-error">{errors.password}</AuthFieldError>}
           {unverifiedEmail && <ResendVerification email={unverifiedEmail} />}
         </div>
 
         <div className="auth-row-between">
           <label className="auth-checkbox">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            Ghi nhớ đăng nhập trên thiết bị này
+            Lưu thiết bị này
           </label>
           <Link to="/forgot-password" className="auth-link-btn">
             Quên mật khẩu?

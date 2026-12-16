@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import MissionSelect from './MissionSelect';
 
 export function Notice({ error = '', message = '' }) {
   if (error) return <p className="lms-notice lms-error" role="alert">{error}</p>;
@@ -42,14 +43,15 @@ export function ActionMenu({ label = 'Thao tác khác', items, disabled = false 
 
 export function ClassFields({ value, onChange, creating = false }) {
   const field = key => ({ value: value[key] ?? '', onChange: event => onChange({ ...value, [key]: event.target.value }) });
+  const statusOptions = [
+    ...((creating || value.status === 'draft') ? [{ value: 'draft', label: 'Bản nháp', sub: 'Chưa mở cho sinh viên truy cập', tone: 'draft' }] : []),
+    { value: 'active', label: 'Đang mở', sub: 'Sinh viên có thể học và nộp bài', tone: 'active' },
+  ];
   return <div className="lms-form-grid">
     {creating && <label>Mã lớp<input {...field('code')} required maxLength={40} pattern="[A-Za-z0-9_-]+" placeholder="VD: CUBESAT-2026-A" /></label>}
     <label>Tên lớp<input {...field('name')} required maxLength={200} /></label>
     <label>Học kỳ<input {...field('term')} maxLength={100} placeholder="VD: Học kỳ 1, 2026–2027" /></label>
-    <label>Trạng thái<select {...field('status')}>
-      {(creating || value.status === 'draft') && <option value="draft">Bản nháp</option>}
-      <option value="active">Đang mở</option>
-    </select></label>
+    <label>Trạng thái<MissionSelect value={value.status ?? 'draft'} onChange={next => onChange({ ...value, status: next })} options={statusOptions} /></label>
     <label className="lms-wide">Mô tả<textarea {...field('description')} rows={3} maxLength={5000} /></label>
   </div>;
 }

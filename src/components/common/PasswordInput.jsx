@@ -5,12 +5,14 @@ export default function PasswordInput({
   className = '',
   wrapClassName = '',
   hasError = false,
+  icon = null,
   ...props
 }) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className={`auth-input-wrap${hasError ? ' has-error' : ''}${wrapClassName ? ` ${wrapClassName}` : ''}`}>
+    <div className={`auth-input-wrap${hasError ? ' has-error' : ''}${icon ? ' has-icon' : ''}${wrapClassName ? ` ${wrapClassName}` : ''}`}>
+      {icon && <span className="auth-input-icon" aria-hidden="true">{icon}</span>}
       <input
         {...props}
         className={className || undefined}

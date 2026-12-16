@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginDestination } from '../contexts/auth-session';
 import AuthLayout from '../components/common/AuthLayout';
+import AuthFieldError from '../components/common/AuthFieldError';
 import PasswordInput from '../components/common/PasswordInput';
 import PasswordRequirements from '../components/common/PasswordRequirements';
 import { validatePassword } from '../utils/passwordPolicy';
@@ -25,6 +26,15 @@ export default function SignUpPage() {
   const [submitting, setSubmitting] = useState(false);
   const [pendingVerification, setPendingVerification] = useState(null);
 
+  // Kiểm tra tức thời: ô xác nhận chỉ hiện sau khi mật khẩu đạt đủ mọi điều kiện.
+  const passwordValid = validatePassword(password) === null;
+  const mismatch = passwordValid && confirmPassword !== '' && confirmPassword !== password;
+
+  function handlePasswordChange(value) {
+    setPassword(value);
+    if (validatePassword(value) !== null) setConfirmPassword('');
+  }
+
   function validate() {
     /** @type {Record<string, string>} */
     const next = {};
@@ -32,7 +42,7 @@ export default function SignUpPage() {
     if (!EMAIL_PATTERN.test(email.trim())) next.email = 'Email không hợp lệ';
     const passwordError = validatePassword(password);
     if (passwordError) next.password = passwordError;
-    if (confirmPassword !== password) next.confirmPassword = 'Mật khẩu không khớp';
+    else if (confirmPassword !== password) next.confirmPassword = 'Mật khẩu không khớp';
     return next;
   }
 
@@ -59,8 +69,10 @@ export default function SignUpPage() {
 
   if (pendingVerification) {
     return (
-      <AuthLayout>
-        <h1 className="auth-title">Kiểm tra email của bạn</h1>
+      <AuthLayout mode="signup">
+        <header className="auth-fig-head">
+          <h1 className="auth-title">Kiểm tra email của bạn</h1>
+        </header>
         <div className="auth-success-notice" role="status">
           <p>{pendingVerification.message}</p>
           <p style={{ marginTop: '8px', fontWeight: 400 }}>
@@ -75,12 +87,16 @@ export default function SignUpPage() {
     );
   }
 
-  return (
-    <AuthLayout>
-      <h1 className="auth-title">Tạo tài khoản mới</h1>
-      <p className="auth-subtitle">Vui lòng điền thông tin để bắt đầu.</p>
+  const confirmError = errors.confirmPassword || (mismatch ? 'Mật khẩu không khớp' : '');
 
-      <GoogleSignIn signup />
+  return (
+    <AuthLayout mode="signup">
+      <header className="auth-fig-head">
+        <h1 className="auth-title">Tạo tài khoản mới</h1>
+        <p className="auth-subtitle">Vui lòng điền thông tin để bắt đầu</p>
+      </header>
+
+      <div className="auth-fig-google"><GoogleSignIn signup /></div>
 
       <div className="auth-divider">Hoặc</div>
 
@@ -101,7 +117,7 @@ export default function SignUpPage() {
               onChange={(e) => setFullName(e.target.value)}
             />
           </div>
-          {errors.fullName && <div id="signup-fullname-error" className="auth-error-text" role="alert">⚠ {errors.fullName}</div>}
+          {errors.fullName && <AuthFieldError id="signup-fullname-error">{errors.fullName}</AuthFieldError>}
         </div>
 
         <div className="auth-field">
@@ -113,14 +129,14 @@ export default function SignUpPage() {
               maxLength={200}
               autoComplete="username"
               type="email"
-              placeholder="sinhvien@ptit.edu.vn"
+              placeholder="email@vi-du.com"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'signup-email-error' : undefined}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          {errors.email && <div id="signup-email-error" className="auth-error-text" role="alert">⚠ {errors.email}</div>}
+          {errors.email && <AuthFieldError id="signup-email-error">{errors.email}</AuthFieldError>}
         </div>
 
         <div className="auth-field">
@@ -133,30 +149,32 @@ export default function SignUpPage() {
             placeholder="Nhập mật khẩu"
             hasError={Boolean(errors.password)}
             aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? 'signup-password-requirements signup-password-error' : 'signup-password-requirements'}
+            aria-describedby={[!passwordValid && 'signup-password-requirements', errors.password && 'signup-password-error'].filter(Boolean).join(' ') || undefined}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => handlePasswordChange(e.target.value)}
           />
-          <PasswordRequirements id="signup-password-requirements" value={password} />
-          {errors.password && <div id="signup-password-error" className="auth-error-text" role="alert">⚠ {errors.password}</div>}
+          {!passwordValid && <PasswordRequirements id="signup-password-requirements" value={password} />}
+          {errors.password && <AuthFieldError id="signup-password-error">{errors.password}</AuthFieldError>}
         </div>
 
-        <div className="auth-field">
-          <label htmlFor="confirmPassword">Xác nhận mật khẩu</label>
-          <PasswordInput
-            id="confirmPassword"
-            required
-            minLength={8}
-            autoComplete="new-password"
-            placeholder="Nhập lại mật khẩu"
-            hasError={Boolean(errors.confirmPassword)}
-            aria-invalid={Boolean(errors.confirmPassword)}
-            aria-describedby={errors.confirmPassword ? 'signup-confirm-error' : undefined}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-          {errors.confirmPassword && <div id="signup-confirm-error" className="auth-error-text" role="alert">⚠ {errors.confirmPassword}</div>}
-        </div>
+        {passwordValid && (
+          <div className="auth-field auth-field--reveal">
+            <label htmlFor="confirmPassword">Xác nhận mật khẩu</label>
+            <PasswordInput
+              id="confirmPassword"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              placeholder="Nhập lại mật khẩu"
+              hasError={Boolean(confirmError)}
+              aria-invalid={Boolean(confirmError)}
+              aria-describedby={confirmError ? 'signup-confirm-error' : undefined}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            {confirmError && <AuthFieldError id="signup-confirm-error">{confirmError}</AuthFieldError>}
+          </div>
+        )}
 
         <button type="submit" className="auth-submit-btn auth-submit-spaced" disabled={submitting}>
           {submitting ? 'Đang đăng ký...' : 'Đăng ký'}

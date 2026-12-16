@@ -126,17 +126,18 @@ function ServiceLayout() {
   const isNotFoundRoute = !isAuthRoute && !isClassRoute && !APP_ROUTES.includes(normalizedPath);
   const isLabRoute = /^\/lab[0-8]$/.test(normalizedPath);
   const isClassLearningRoute = /^\/classes\/\d+\/learn$/.test(normalizedPath);
+  const isInlineShellRoute = ['/profile', '/classes', '/admin/dashboard', '/admin/users'].includes(normalizedPath);
 
   // A 404 (e.g. /classes/abc) draws its own header and <main>.
   if (isNotFoundRoute) return <Suspense fallback={<LoadingScreen />}><Outlet /></Suspense>;
   return (
     <>
       <Suspense fallback={<LoadingScreen />}>
-        <div className="app-container">
+        <div className={`app-container${isInlineShellRoute ? ' is-home' : ''}`}>
           {!isAuthRoute && <a className="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>}
-          {!isAuthRoute && <Header />}
+          {!isAuthRoute && !isInlineShellRoute && <Header />}
           <main id="main-content" className={isAuthRoute ? '' : `main-content${isLabRoute || isClassLearningRoute ? ' is-lab-route' : ''}`}>
-            {!isAuthRoute && !isLabRoute && !isClassRoute && normalizedPath !== '/profile' && <TelemetryControls />}
+            {!isAuthRoute && !isLabRoute && !isClassRoute && !isInlineShellRoute && <TelemetryControls />}
             <Outlet />
           </main>
         </div>

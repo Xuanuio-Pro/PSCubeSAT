@@ -236,6 +236,17 @@ class CurriculumAPITests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual((await self.call(4, "GET", "/api/curriculum/preview")).status_code, 200)
 
+    async def test_public_summary_returns_db_lesson_counts(self):
+        response = await self.client.get("/api/curriculum/public/summary")
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertTrue(body["course_version_id"])
+        labs = body["labs"]
+        self.assertEqual([lab["id"] for lab in labs], list(range(9)))
+        for lab in labs:
+            self.assertEqual(set(lab.keys()), {"id", "lesson_count"})
+            self.assertGreater(lab["lesson_count"], 0)
+
     async def test_student_cannot_get_draft_edit_or_publish(self):
         body = settings_payload(await self.draft())
         for user in (3, 4):
