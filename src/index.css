@@ -8450,6 +8450,13 @@ body:has(.groundstation-page) {
   gap: 12px;
 }
 
+/* Header dạng viên thuốc: cột nút luôn đủ rộng để ô tìm kiếm không đè lên "Lớp học" / Trang chủ. */
+@media (min-width: 861px) {
+  .header.is-lms:not(.is-inline) {
+    grid-template-columns: minmax(max-content, 1fr) minmax(120px, 420px) minmax(max-content, 1fr);
+  }
+}
+
 /* Chữ-logo "cubeSAT / PTIT LMS" giống sidebar; file SVG màu trắng nên tô #094174 qua mask (tỉ lệ 433 × 113) */
 .header-text-logo {
   display: block;
@@ -8519,6 +8526,7 @@ body:has(.groundstation-page) {
   background: rgba(25, 32, 110, 0.55);
 }
 
+.header-home-classes,
 .header-home-signup {
   display: inline-flex;
   align-items: center;
@@ -8533,6 +8541,7 @@ body:has(.groundstation-page) {
   transition: color var(--transition-fast), opacity var(--transition-fast);
 }
 
+.header-home-classes:hover,
 .header-home-signup:hover {
   color: #094174;
   opacity: 0.85;
@@ -8638,6 +8647,7 @@ body:has(.groundstation-page) {
 }
 
 .header-home-lab:focus-visible,
+.header-home-classes:focus-visible,
 .header-home-signup:focus-visible,
 .header-home-login:focus-visible {
   outline: 2px solid rgba(9, 65, 116, 0.55);

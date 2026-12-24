@@ -135,6 +135,10 @@ export default function Header({ inline = false } = {}) {
     </div>
   ) : null;
 
+  const classesLink = canOpenClasses
+    ? <Link to="/classes" className="header-home-classes header-desktop-only">Lớp học</Link>
+    : null;
+
   return (
     <header className={`header${isLearningRoute ? ' is-lab-route is-fig' : ''}${isLmsRoute ? ' is-lms' : ''}${inline ? ' is-inline' : ''}`}>
       <Link to="/" className="header-logo" aria-label="PTIT CubeSat LMS — Trang chủ">
@@ -145,11 +149,10 @@ export default function Header({ inline = false } = {}) {
           : <span className="header-wordmark"><strong>CubeSAT</strong><small>PTIT LMS</small></span>}
       </Link>
 
-      {/* Header trang chủ (inline) chỉ giữ nút "LAB" và khối tài khoản / đăng nhập. */}
+      {/* Header trang chủ (inline) chỉ giữ "Lớp học" (khi có lớp), nút "LAB" và khối tài khoản / đăng nhập. */}
       {!inline && <HeaderSearch placeholder={lab ? 'Tìm bài lab…' : 'Tìm lab (vd. GPS, năng lượng)…'} lab0Only={lab0Only} />}
 
       <div className="header-actions">
-        {/* Trên thanh header của trang học không có nút "Lớp học" (vẫn có trong menu tài khoản). */}
         {canOpenClasses && !isLearningRoute && !inline && <Link to="/classes" className="header-class-link header-desktop-only">Lớp học</Link>}
         {!classMode && user?.role === 'admin' && !inline && <Link to="/admin/users" className="header-class-link header-desktop-only">Tài khoản</Link>}
         {!inline && <Link to="/" className="header-icon-action header-route-action" aria-label="Trang chủ" title="Trang chủ">
@@ -173,6 +176,7 @@ export default function Header({ inline = false } = {}) {
         {inline ? (
           user ? (
             <div className="header-home-group header-desktop-only">
+              {classesLink}
               <Link to="/lab0" className="header-home-lab" aria-label="Danh sách bài lab" title="Danh sách bài lab">
                 <img src={labWordmark} alt="LAB" draggable="false" />
               </Link>
@@ -188,7 +192,7 @@ export default function Header({ inline = false } = {}) {
           )
         ) : user ? (
           isLearningRoute ? (
-            accountNamespace
+            <>{classesLink}{accountNamespace}</>
           ) : (
             <div className="header-user header-desktop-only">
               <Link to="/profile" className="header-avatar" aria-label="Hồ sơ"><UserIcon size={17} /></Link>
