@@ -1,0 +1,47 @@
+# MQTT broker for the ESP32 boards. Run through deploy/mqtt.sh.
+services:
+  emqx:
+    image: emqx/emqx:6.2.4
+    # Broker data is stored under the node name: changing it loses that data.
+    hostname: emqx.pscubesat.local
+    environment:
+      EMQX_NODE_NAME: emqx@emqx.pscubesat.local
+      EMQX_NODE__COOKIE: ${EMQX_COOKIE:?Run deploy/mqtt.sh init}
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?Run deploy/mqtt.sh init}
+    restart: unless-stopped
+    mem_limit: 1g
+    ports:
+      - "${MQTT_PUBLISH:-8883}:8883"
+      # Admin page: server loopback only, reach it through an SSH tunnel.
+      - "${DASHBOARD_PUBLISH:-127.0.0.1:18083}:18083"
+    volumes:
+      - emqx_data:/opt/emqx/data
+      - ./base.hocon:/opt/emqx/etc/base.hocon:ro
+      - ./acl.conf:/opt/emqx/etc/pscubesat-acl.conf:ro
+      - ./runtime/secrets:/run/pscubesat/secrets:ro
+      - ./runtime/certs:/run/pscubesat/certs:ro
+    healthcheck:
+      test: ["CMD", "emqx", "ctl", "status"]
+      interval: 15s
+      timeout: 15s
+      start_period: 60s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      app:
+        # The backend on this server reaches the broker directly by its public
+        # name, so it does not depend on the router looping traffic back.
+        aliases:
+          - ${MQTT_DOMAIN:?Set MQTT_DOMAIN in deploy/mqtt/.env}
+
+networks:
+  app:
+    external: true
+    name: ${APP_NETWORK:?Set APP_NETWORK in deploy/mqtt/.env}
+
+volumes:
+  emqx_data:

@@ -1,5 +1,7 @@
 # MQTT runtime
 
+> Dựng và vận hành broker: [MQTT_SELF_HOST_PLAN_2026-12-24.md](MQTT_SELF_HOST_PLAN_2026-12-24.md). `bash deploy/mqtt.sh backend-env` in đúng các biến bên dưới.
+
 BE và simulator dùng MQTT TCP/TLS tới broker server. FE vẫn nhận telemetry qua WebSocket của BE; không cần cổng WebSocket MQTT 8084.
 
 ```dotenv

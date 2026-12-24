@@ -333,3 +333,11 @@ Nguồn: "Báo cáo phản hồi và xác nhận đồng bộ phần cứng PTIT
 - Trung — BE: nhận thay đổi điểm mặc định (xác nhận của Xuân): Quiz 5 câu đạt **3/5**; Lab Test **10 câu đạt 8/10**, 20 phút, 5 lượt, chờ 30 phút. `refresh_default_banks_for_class` coi (5,4,10) và (20,16,20) là chính sách mặc định cũ chưa tùy chỉnh và chuyển sang giá trị mới; chính sách GV đã chỉnh giữ nguyên. Báo cáo lớp trả thêm `num_questions` cho mỗi lab.
 - Tài liệu lab (`firmware/curriculum/lab*/doc-*.md`): giữ bản develop (đồng bộ PTITCube-Docs 26/11), không lấy bản sửa của Trung. `seed.json` sinh lại bằng `scripts/export-curriculum.mjs`.
 - `QuizPolicy.pass_score` giữ `server_default="4"` khớp cột DB (migration 0009); không thêm migration vì mọi chính sách đều được tạo với giá trị tường minh từ `DEFAULT_POLICIES`.
+
+## 2026-12-24 — Tự dựng broker MQTT (EMQX) thay HiveMQ Cloud
+- Lý do: HiveMQ Cloud Serverless ngừng sau 31/12/2026. Hướng dẫn: `Docs/MQTT_SELF_HOST_PLAN_2026-12-24.md`.
+- Quyết định: EMQX 6.2.4 một node trên server production, cùng mạng Docker với PostgreSQL nhưng là project Compose riêng (`deploy/mqtt.sh`), để phát hành web không khởi động lại broker. Xuân chọn không dựng broker dự phòng ở server thứ hai.
+- Thiết bị dùng lại tài khoản `dev_<uid>` trong PostgreSQL (`DEVICE_MQTT_AUTH=per_device`), không đổi code BE hay firmware. `backend-service` là tài khoản nội bộ của EMQX, chỉ được dùng `sensors/#` và `cmd/#`.
+- Tắt cache tài khoản của EMQX (mặc định bật 1 phút từ 6.2): nếu bật, bo vừa được cấp mật khẩu mới bị từ chối. Đổi lại, mỗi lần đăng nhập là một truy vấn PostgreSQL.
+- Chỉ mở MQTT qua TLS (8883). Chứng chỉ Let's Encrypt xin qua Cloudflare DNS nên không cần cổng 80.
+- Giả định: DB production là service `postgres`, database `cubesat` (chế độ `managed`). Khác thì sửa `deploy/mqtt/base.hocon`; lệnh `db` báo lỗi nếu không khớp.

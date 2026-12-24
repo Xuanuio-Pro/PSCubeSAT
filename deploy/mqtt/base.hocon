@@ -1,0 +1,64 @@
+# EMQX settings. Exercised by scripts/test-mqtt-broker.py; rerun it after edits.
+
+# Camera photos are up to 2 MiB (device_images.MAX_IMAGE_BYTES); EMQX defaults to 1 MB.
+mqtt.max_packet_size = 3MB
+
+# Only MQTT over TLS.
+listeners.tcp.default.enable = false
+listeners.ws.default.enable = false
+listeners.wss.default.enable = false
+listeners.ssl.default {
+  bind = "0.0.0.0:8883"
+  ssl_options {
+    certfile = "/run/pscubesat/certs/fullchain.pem"
+    keyfile = "/run/pscubesat/certs/privkey.pem"
+    # Boards log in with a password, not a client certificate.
+    verify = verify_none
+  }
+}
+
+# backend-service lives in EMQX; boards (dev_<uid>) live in the production PostgreSQL.
+authentication = [
+  {
+    mechanism = password_based
+    backend = built_in_database
+    user_id_type = username
+    password_hash_algorithm { name = bcrypt }
+    bootstrap_file = "/run/pscubesat/secrets/users.csv"
+    bootstrap_type = plain
+  },
+  {
+    mechanism = password_based
+    backend = postgresql
+    server = "postgres:5432"
+    database = cubesat
+    username = pscubesat_emqx_reader
+    password = "file:///run/pscubesat/secrets/db_password"
+    password_hash_algorithm { name = bcrypt }
+    # Same query as fastapi-backend/emqx/authentication.sql
+    query = "SELECT password_hash, is_superuser FROM public.emqx_mqtt_authn WHERE username = ${username} LIMIT 1"
+  }
+]
+# Must stay off. EMQX 6.2 caches accounts for one minute by default, so a board
+# that was just given a new password would be refused.
+authentication_settings.node_cache.enable = false
+
+authorization {
+  no_match = deny
+  deny_action = ignore
+  cache.enable = false
+  node_cache.enable = false
+  sources = [
+    { type = file, enable = true, path = "/opt/emqx/etc/pscubesat-acl.conf" },
+    {
+      type = postgresql
+      enable = true
+      server = "postgres:5432"
+      database = cubesat
+      username = pscubesat_emqx_reader
+      password = "file:///run/pscubesat/secrets/db_password"
+      # Same query as fastapi-backend/emqx/authorization.sql
+      query = "SELECT permission, action, topic FROM public.emqx_mqtt_authz WHERE username = ${username} ORDER BY priority DESC"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # EMQX xác thực ESP32 trực tiếp bằng PostgreSQL
 
+> Từ 24/12/2026 phần "Cấu hình EMQX một lần" bên dưới đã được tự động hóa bằng `deploy/mqtt.sh`; xem [MQTT_SELF_HOST_PLAN_2026-12-24.md](MQTT_SELF_HOST_PLAN_2026-12-24.md).
+
 ## Kiến trúc đã chốt
 
 - Người dùng web: đăng ký vào `users`, password bcrypt, đăng nhập JWT. Không tạo MQTT account cho user, không gọi cổng 18083 khi đăng ký.
