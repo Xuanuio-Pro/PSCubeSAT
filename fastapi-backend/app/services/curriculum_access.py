@@ -12,7 +12,12 @@ from app.models.tables import (
     UserRole,
 )
 from app.services.course_configuration import configuration, preview_curriculum
-from app.services.permissions import ClassAccess, legacy_restricted, require_class_member
+from app.services.permissions import (
+    ClassAccess,
+    is_lab0_only_student,
+    legacy_restricted,
+    require_class_member,
+)
 
 
 def _lesson_matches(item: dict, requested_id: str) -> bool:
@@ -99,6 +104,15 @@ async def lab_entry(db, user, lab_id, lesson_id=None):
     # applies to them.
     if await legacy_restricted(db, user):
         return {"target": "experience"}
+    if await is_lab0_only_student(db, user):
+        if lab_id == 0:
+            return {"target": "legacy"}
+        return {
+            "target": "locked",
+            "lab_id": lab_id,
+            "redirect_lab_id": 0,
+            "message": "Bạn chưa tham gia lớp học nào. Hiện tại bạn chỉ có thể xem Lab 0 và bài kiểm tra của Lab 0; hãy liên hệ giảng viên để được thêm vào lớp.",
+        }
     if user.role == UserRole.user:
         completed = {
             row.lab_id

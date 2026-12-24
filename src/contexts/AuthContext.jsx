@@ -8,20 +8,41 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [classMode, setClassMode] = useState(null);
   const [legacyAllowed, setLegacyAllowed] = useState(true);
+  const [hasClasses, setHasClasses] = useState(false);
+  const [lab0Only, setLab0Only] = useState(false);
   const userId = user?.id;
+
+  const syncLmsConfig = useCallback((activeCheck = /** @type {() => boolean} */ (() => true)) => {
+    return request('/api/lms/config')
+      .then(config => {
+        if (!activeCheck()) return;
+        setLegacyAllowed(config.legacy_allowed !== false);
+        setClassMode(config.class_mode);
+        setHasClasses(Boolean(config.has_classes));
+        setLab0Only(Boolean(config.lab0_only));
+      })
+      .catch(() => {
+        // Never fall back to the unrestricted legacy curriculum when the
+        // server-side LMS policy cannot be verified.
+        if (!activeCheck()) return;
+        setLegacyAllowed(false);
+        setClassMode(true);
+        setHasClasses(false);
+        setLab0Only(false);
+      });
+  }, []);
 
   useEffect(() => {
     let active = true;
     setClassMode(null);
-    if (userId) request('/api/lms/config')
-      .then(config => { if (active) { setLegacyAllowed(config.legacy_allowed !== false); setClassMode(config.class_mode); } })
-      .catch(() => {
-        // Never fall back to the unrestricted legacy curriculum when the
-        // server-side LMS policy cannot be verified.
-        if (active) { setLegacyAllowed(false); setClassMode(true); }
-      });
+    if (!userId) {
+      setHasClasses(false);
+      setLab0Only(false);
+      return () => { active = false; };
+    }
+    syncLmsConfig(() => active);
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, syncLmsConfig]);
 
   useEffect(() => {
     const expired = () => { setUser(null); setLoading(false); };
@@ -49,8 +70,10 @@ export function AuthProvider({ children }) {
       if (getAuthToken() !== token) { setUser(null); return; }
       if (expiry !== null && Date.now() >= expiry) { expire(); return; }
       request('/api/auth/me').then(current => {
-        if (getAuthToken() === token) setUser(previous => previous &&
+        if (getAuthToken() !== token) return;
+        setUser(previous => previous &&
           (previous.role !== current.role || previous.full_name !== current.full_name) ? current : previous);
+        syncLmsConfig(() => getAuthToken() === token);
       }).catch(() => {}); // 401 invalidates the verified session centrally.
     };
     const poll = setInterval(verify, 60000);
@@ -58,7 +81,7 @@ export function AuthProvider({ children }) {
     const storage = () => { if (getAuthToken() !== token) setUser(null); };
     window.addEventListener('storage', storage);
     return () => { clearTimeout(timer); clearInterval(poll); window.removeEventListener('focus', verify); window.removeEventListener('storage', storage); };
-  }, [user]);
+  }, [user, syncLmsConfig]);
 
   useEffect(() => {
     const token = getAuthToken();
@@ -144,7 +167,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user, loading, login, loginAdmin, registerAdmin, loginGoogle, register, logout, isAuthenticated: !!user,
-      classMode, legacyAllowed,
+      classMode, legacyAllowed, hasClasses, lab0Only,
       changePassword, markVideoWatched, markDocViewed,
     }}>
       {children}

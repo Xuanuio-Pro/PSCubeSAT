@@ -41,7 +41,7 @@ function LoadedLabLayout({ lab, catalog, editorPanel, visualizationPanel = null,
   const [downloadError, setDownloadError] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isAuthenticated, user, markVideoWatched, markDocViewed } = useAuth();
+  const { isAuthenticated, user, lab0Only, markVideoWatched, markDocViewed } = useAuth();
   const [progress, setProgress] = useState([]);
   const [completeError, setCompleteError] = useState('');
   const [clock, setClock] = useState(Date.now());
@@ -89,7 +89,8 @@ function LoadedLabLayout({ lab, catalog, editorPanel, visualizationPanel = null,
   const isSummaryLesson = lesson.type === 'summary' || String(lesson.id || '').startsWith('summary-');
   const remainingSeconds = isSummaryLesson ? 0 : Math.max(0, 60 - elapsedSeconds);
   const isPrivileged = user?.role === 'teacher' || user?.role === 'admin';
-  const canComplete = isPrivileged
+  const unlockAllLessons = isPrivileged || (lab0Only && lab.id === 0);
+  const canComplete = unlockAllLessons
     || isSummaryLesson
     || Boolean(lessonStates[lesson.id]?.started_at && elapsedSeconds >= 60);
   const sendLessonAction = async (action, fallback) => {
@@ -142,8 +143,8 @@ function LoadedLabLayout({ lab, catalog, editorPanel, visualizationPanel = null,
       .then(response => response.json()).then(body => setProgress(current => withLabProgress(current, body)));
   }, [isAuthenticated, lab, lesson.id, lessonStates]);
   useEffect(() => {
-    if (!isPrivileged && firstIncomplete >= 0 && lessonIndex > firstIncomplete) selectLesson(lessons[firstIncomplete].id);
-  }, [isPrivileged, firstIncomplete, lessonIndex, lessons, selectLesson]);
+    if (!unlockAllLessons && firstIncomplete >= 0 && lessonIndex > firstIncomplete) selectLesson(lessons[firstIncomplete].id);
+  }, [unlockAllLessons, firstIncomplete, lessonIndex, lessons, selectLesson]);
 
   if (!lab) return <div>Lab không tồn tại</div>;
   const scopedEditor = isValidElement(editorPanel) ? cloneElement(editorPanel, {
@@ -214,7 +215,7 @@ function LoadedLabLayout({ lab, catalog, editorPanel, visualizationPanel = null,
     onPick={labId => { const target = catalog.find(item => item.id === labId); if (target) navigate(`/${target.slug}`); }} />;
 
   return <div className="player-layout">
-    <CourseSidebar labs={catalog} currentLabId={lab.id} activeLesson={lesson.id} onSelectLesson={selectLesson} progress={progress} userRole={user?.role} />
+    <CourseSidebar labs={catalog} currentLabId={lab.id} activeLesson={lesson.id} onSelectLesson={selectLesson} progress={progress} userRole={user?.role} unlockAllLessons={unlockAllLessons} />
     <div className="player-main" ref={mainRef}>
       {lab.id === 0 && <div className="lab-mobile-lessons lab-mobile-lessons--curriculum lab-mobile-labs">{labPicker}</div>}
       {lab.id === 0 ? <nav className="lab-mobile-lessons" aria-label="Nội dung Lab 0">

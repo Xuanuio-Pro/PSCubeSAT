@@ -13,11 +13,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.lms_errors import LMSError
 from app.db import get_db
 from app.models.tables import User
 from app.schemas.progress import LabProgressResponse
 from app.services.auth import get_required_user
-from app.services.permissions import require_legacy_allowed
+from app.services.permissions import is_lab0_only_student, require_legacy_allowed
 from app.services.progress import ProgressService
 
 router = APIRouter(
@@ -27,13 +28,25 @@ router = APIRouter(
 )
 
 
+async def _require_lab_allowed(db: AsyncSession, user: User, lab_id: int) -> None:
+    if lab_id != 0 and await is_lab0_only_student(db, user):
+        raise LMSError(
+            403,
+            "MEMBERSHIP_REQUIRED",
+            "Bạn chưa tham gia lớp học nào. Hiện tại chỉ có thể học Lab 0.",
+        )
+
+
 @router.get("", response_model=list[LabProgressResponse])
 async def list_progress(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
     """Tiến độ học của tất cả lab mà user hiện tại đã tương tác."""
-    return await ProgressService(db).list_progress(current_user.id)
+    items = await ProgressService(db).list_progress(current_user.id)
+    if await is_lab0_only_student(db, current_user):
+        return [item for item in items if item.lab_id == 0]
+    return items
 
 
 @router.post("/{lab_id}/video-watched", response_model=LabProgressResponse)
@@ -42,6 +55,7 @@ async def mark_video_watched(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
+    await _require_lab_allowed(db, current_user, lab_id)
     return await ProgressService(db).mark_video_watched(current_user.id, lab_id)
 
 
@@ -51,6 +65,7 @@ async def mark_doc_viewed(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
+    await _require_lab_allowed(db, current_user, lab_id)
     return await ProgressService(db).mark_doc_viewed(current_user.id, lab_id)
 
 
@@ -61,6 +76,7 @@ async def start_lesson(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
+    await _require_lab_allowed(db, current_user, lab_id)
     return await ProgressService(db).start_lesson(current_user, lab_id, lesson_id)
 
 
@@ -71,6 +87,7 @@ async def complete_lesson(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
+    await _require_lab_allowed(db, current_user, lab_id)
     return await ProgressService(db).complete_lesson(current_user, lab_id, lesson_id)
 
 
@@ -81,4 +98,5 @@ async def reset_lesson(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_required_user),
 ):
+    await _require_lab_allowed(db, current_user, lab_id)
     return await ProgressService(db).reset_lesson(current_user, lab_id, lesson_id)

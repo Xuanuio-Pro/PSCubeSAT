@@ -1,5 +1,11 @@
 # Nhật ký quyết định
 
+## 16/12/2026 — Sinh viên chưa vào lớp chỉ xem Lab 0 (+ test Lab 0) và khóa `/classes` cho tới khi vào lớp
+
+- Khi `LMS_CLASS_MODE = true`, tài khoản `user` (sinh viên) chưa thuộc lớp nào ở trạng thái hợp lệ (hoặc đã bị xóa khỏi lớp / lớp còn `draft`) được xác định qua `user_has_accessible_class` (`False`) và `is_lab0_only_student` (`True`).
+- Sinh viên chưa vào lớp **chỉ** xem được toàn bộ bài học + Quiz + Lab Test của **Lab 0** (`/lab0`, `/lab0/questions`, toàn bộ mục trong Lab 0 được mở để xem tự do); mọi endpoint và giao diện thuộc Lab 1–8 (`/api/lms/lab-entry`, `/api/curriculum/legacy`, `/api/curriculum/legacy/labs/{1..8}/...`, `/api/progress/{1..8}/...`, `/api/curriculum/exercises/...`, `/api/labs/1/template`, `/api/compile` ngoài lớp) và danh sách lớp (`GET /api/classes`) trả `403 MEMBERSHIP_REQUIRED` (UI ẩn nút `Lớp học`, tự chuyển `/classes` → `/lab0` và khóa `/lab1..8`).
+- Khi sinh viên được giảng viên thêm vào lớp đang mở (`active`, `lms_mode` là `enabled`/`read_only`), `GET /api/lms/config` (được làm mới tự động khi focus / chu kỳ 60 giây) trả `has_classes = true, lab0_only = false, legacy_allowed = false` để mở quyền `/classes` và chuyển sang lộ trình của lớp. Các lớp rollback (`lms_mode = off`), tài khoản `teacher`/`admin` và cấu hình `LMS_CLASS_MODE = false` giữ nguyên hành vi cũ.
+
 ## 25/11/2026 — Gộp PR #7 của Trung với code của Xuân (nhánh integration/xuan-trung)
 
 - Cấu trúc giáo trình lấy theo Trung: bài thực hành gộp nhóm có `exercises` và mã mới (Lab1-04_Button … Lab1-11_Web_Server_LED, Lab4-05_Camera_Multiplexer, Lab4-06_Read_All_Sensors, Lab5-03_Ground_Station_Demo, Lab3-04_Watchdog_Timer). Mọi xung đột dữ liệu giáo trình giải quyết theo bên Trung.

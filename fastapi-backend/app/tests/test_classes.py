@@ -197,7 +197,9 @@ class ClassAPITests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.status_code, 204, result.text)
         result = await self.call(4, "GET", f"/api/classes/{self.class_a}")
         self.assertEqual(result.status_code, 403)
-        self.assertEqual((await self.call(4, "GET", "/api/classes")).json()["items"], [])
+        no_classes = await self.call(4, "GET", "/api/classes")
+        self.assertEqual(no_classes.status_code, 403)
+        self.assertEqual(no_classes.json()["code"], "MEMBERSHIP_REQUIRED")
         async with self.sessions() as db:
             row = (
                 await db.execute(select(ClassMembership).where(ClassMembership.user_id == 4))
@@ -303,7 +305,9 @@ class ClassAPITests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (await self.call(2, "GET", f"/api/classes/{self.class_a}")).status_code, 403
         )
-        self.assertEqual((await self.call(2, "GET", "/api/classes")).json()["items"], [])
+        demoted_classes = await self.call(2, "GET", "/api/classes")
+        self.assertEqual(demoted_classes.status_code, 403)
+        self.assertEqual(demoted_classes.json()["code"], "MEMBERSHIP_REQUIRED")
         await self.call(1, "PATCH", "/api/admin/users/2", {"role": "teacher"})
         self.assertEqual(
             (await self.call(2, "GET", f"/api/classes/{self.class_a}")).status_code, 200
@@ -585,7 +589,12 @@ class ClassAPITests(unittest.IsolatedAsyncioTestCase):
         with patch.object(get_settings(), "lms_class_mode", False):
             self.assertEqual(
                 (await self.call(1, "GET", "/api/lms/config")).json(),
-                {"class_mode": False, "legacy_allowed": True},
+                {
+                    "class_mode": False,
+                    "legacy_allowed": True,
+                    "has_classes": False,
+                    "lab0_only": False,
+                },
             )
             self.assertEqual((await self.call(1, "GET", "/api/classes")).status_code, 404)
             self.assertEqual((await self.call(1, "GET", "/api/admin/users")).status_code, 200)
@@ -775,3 +784,76 @@ class ClassAPITests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(bad_xlsx.status_code, 422)
         self.assertEqual(bad_xlsx.json()["code"], "CONFIG_INVALID")
+
+    async def test_unenrolled_student_only_accesses_lab0_and_cannot_view_classes(self):
+        cfg = await self.call(4, "GET", "/api/lms/config")
+        self.assertEqual(cfg.status_code, 200, cfg.text)
+        self.assertEqual(
+            cfg.json(),
+            {
+                "class_mode": True,
+                "legacy_allowed": True,
+                "has_classes": False,
+                "lab0_only": True,
+            },
+        )
+        no_classes = await self.call(4, "GET", "/api/classes")
+        self.assertEqual(no_classes.status_code, 403)
+        self.assertEqual(no_classes.json()["code"], "MEMBERSHIP_REQUIRED")
+
+        entry0 = await self.call(4, "GET", "/api/lms/lab-entry?lab_id=0")
+        self.assertEqual(entry0.status_code, 200)
+        self.assertEqual(entry0.json(), {"target": "legacy"})
+        entry1 = await self.call(4, "GET", "/api/lms/lab-entry?lab_id=1")
+        self.assertEqual(entry1.status_code, 200)
+        self.assertEqual(entry1.json()["target"], "locked")
+        self.assertEqual(entry1.json()["redirect_lab_id"], 0)
+
+        legacy = await self.call(4, "GET", "/api/curriculum/legacy")
+        self.assertEqual(legacy.status_code, 200, legacy.text)
+        self.assertEqual([item["id"] for item in legacy.json()], [0])
+
+        q0_list = await self.call(4, "GET", "/api/curriculum/legacy/labs/0/questions")
+        self.assertEqual(q0_list.status_code, 200, q0_list.text)
+        quiz0 = await self.call(4, "GET", "/api/curriculum/legacy/labs/0/quiz/quiz-0-1")
+        self.assertEqual(quiz0.status_code, 200, quiz0.text)
+        lt0 = await self.call(4, "GET", "/api/curriculum/legacy/labs/0/quiz/labtest-0")
+        self.assertEqual(lt0.status_code, 200, lt0.text)
+        qids = [item["question_id"] for item in quiz0.json()["items"]]
+        graded0 = await self.call(
+            4,
+            "POST",
+            "/api/curriculum/legacy/labs/0/quiz/quiz-0-1/grade",
+            {"question_ids": qids, "answers": {}},
+        )
+        self.assertEqual(graded0.status_code, 200, graded0.text)
+
+        for method, path, body in (
+            ("GET", "/api/curriculum/legacy/labs/1/questions", None),
+            ("GET", "/api/curriculum/legacy/labs/1/quiz/labtest-1", None),
+            (
+                "POST",
+                "/api/curriculum/legacy/labs/1/quiz/labtest-1/grade",
+                {"question_ids": ["deadbeef"], "answers": {}},
+            ),
+            ("GET", "/api/labs/1/template", None),
+            ("POST", "/api/compile", {"code": "void setup(){} void loop(){}", "board": "esp32"}),
+        ):
+            blocked = await self.call(4, method, path, body)
+            self.assertEqual(blocked.status_code, 403, f"{method} {path}: {blocked.text}")
+            self.assertEqual(blocked.json()["code"], "MEMBERSHIP_REQUIRED")
+
+        await self.add_student()
+        enrolled_cfg = await self.call(4, "GET", "/api/lms/config")
+        self.assertEqual(
+            enrolled_cfg.json(),
+            {
+                "class_mode": True,
+                "legacy_allowed": False,
+                "has_classes": True,
+                "lab0_only": False,
+            },
+        )
+        enrolled_classes = await self.call(4, "GET", "/api/classes")
+        self.assertEqual(enrolled_classes.status_code, 200, enrolled_classes.text)
+        self.assertEqual([item["id"] for item in enrolled_classes.json()["items"]], [self.class_a])
