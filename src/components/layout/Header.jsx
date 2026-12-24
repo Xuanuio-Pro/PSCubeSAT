@@ -8,14 +8,15 @@ import { usePlayerSidebarMounted } from './player-chrome';
 import '../classes/classes.css';
 import logoSvg from '../../assets/logo.svg';
 import textLogo from '../../assets/cubeSAT LMS Text_Logo.svg';
+import labWordmark from '../../assets/lab-ui/lab-wordmark.svg';
 import notificationIcon from '../../assets/lab-ui/icon-notification-outline.svg';
 import {
   HomeIcon,
   SearchIcon,
   UserIcon,
-  ChevronDownIcon,
   MenuIcon,
   CloseIcon,
+  ForeignIcon,
 } from '../common/HeaderIcons';
 
 // Pages outside a SerialProvider (404) still draw the header, just without the board-connection button.
@@ -114,6 +115,26 @@ export default function Header({ inline = false } = {}) {
   const serialProps = { isConnected, serialSupport, onToggle: toggleSerial };
   const signOut = () => logout().then(() => navigate('/'));
 
+  const accountNamespace = user ? (
+    <div className="header-namespace">
+      <Link to="/profile" className="header-namespace-profile" aria-label="Hồ sơ">
+        <span className="header-namespace-avatar" aria-hidden="true">
+          <UserIcon size={17} strokeWidth={1.8} />
+        </span>
+        <span className="header-namespace-name">{user.full_name || user.email}</span>
+      </Link>
+      <button
+        type="button"
+        className="header-namespace-action"
+        onClick={signOut}
+        aria-label="Đăng xuất"
+        title="Đăng xuất"
+      >
+        <ForeignIcon size={13} />
+      </button>
+    </div>
+  ) : null;
+
   return (
     <header className={`header${isLearningRoute ? ' is-lab-route is-fig' : ''}${isLmsRoute ? ' is-lms' : ''}${inline ? ' is-inline' : ''}`}>
       <Link to="/" className="header-logo" aria-label="PTIT CubeSat LMS — Trang chủ">
@@ -134,7 +155,7 @@ export default function Header({ inline = false } = {}) {
         {!inline && <Link to="/" className="header-icon-action header-route-action" aria-label="Trang chủ" title="Trang chủ">
           <HomeIcon size={17} />
         </Link>}
-        <Link to="/lab0" className="header-text-action header-route-action header-secondary-action header-desktop-only" title="Danh sách bài lab">{inline ? 'LAB' : 'Bài Lab'}</Link>
+        {!inline && <Link to="/lab0" className="header-text-action header-route-action header-secondary-action header-desktop-only" title="Danh sách bài lab">Bài Lab</Link>}
         {lab && isLearningRoute && !serial.missing && (
           <span className="header-lab-tools">
             {/* Một nút duy nhất ở mọi lab: icon chuông chuẩn (cùng icon chuông của khung code), giữ chức năng kết nối Serial. */}
@@ -149,21 +170,25 @@ export default function Header({ inline = false } = {}) {
           </SerialConnectButton>
         )}
 
-        {user ? (
+        {inline ? (
+          user ? (
+            <div className="header-home-group header-desktop-only">
+              <Link to="/lab0" className="header-home-lab" aria-label="Danh sách bài lab" title="Danh sách bài lab">
+                <img src={labWordmark} alt="LAB" draggable="false" />
+              </Link>
+              <span className="header-home-divider" aria-hidden="true" />
+              {accountNamespace}
+            </div>
+          ) : (
+            <div className="header-home-group header-home-group--guest header-desktop-only">
+              <Link to="/signup" className="header-home-signup">Đăng ký</Link>
+              <span className="header-home-divider" aria-hidden="true" />
+              <Link to="/login" className="header-home-login">Đăng nhập</Link>
+            </div>
+          )
+        ) : user ? (
           isLearningRoute ? (
-            <details className="header-account-menu">
-              <summary className="header-user" aria-label="Tài khoản">
-                {accountAvatar}
-                <span className="header-user-name">{user.full_name || user.email}</span>
-                <ChevronDownIcon size={12} className="header-account-chevron-svg" />
-              </summary>
-              <div className="header-account-popover">
-                <Link to="/">Trang chủ</Link>
-                {canOpenClasses && <Link to="/classes">Lớp học của tôi</Link>}
-                <Link to="/profile">Hồ sơ</Link>
-                <button type="button" onClick={signOut}>Đăng xuất</button>
-              </div>
-            </details>
+            accountNamespace
           ) : (
             <div className="header-user header-desktop-only">
               <Link to="/profile" className="header-avatar" aria-label="Hồ sơ"><UserIcon size={17} /></Link>
@@ -171,11 +196,16 @@ export default function Header({ inline = false } = {}) {
               <button type="button" className="header-logout" onClick={signOut}>Đăng xuất</button>
             </div>
           )
+        ) : isLearningRoute ? (
+          <div className="header-home-group header-home-group--guest">
+            <Link to="/signup" className="header-home-signup">Đăng ký</Link>
+            <span className="header-home-divider" aria-hidden="true" />
+            <Link to="/login" className="header-home-login">Đăng nhập</Link>
+          </div>
         ) : (
-          <Link to="/login" className={`header-user header-login-link${isLearningRoute ? '' : ' header-desktop-only'}`} aria-label="Đăng nhập">
+          <Link to="/login" className="header-user header-login-link header-desktop-only" aria-label="Đăng nhập">
             {accountAvatar}
             <span className="header-login-label">Đăng nhập</span>
-            {lab && <ChevronDownIcon size={12} className="header-account-chevron-svg" />}
           </Link>
         )}
         {lab && <span className="sr-only">Đang học: Lab {lab.id}</span>}

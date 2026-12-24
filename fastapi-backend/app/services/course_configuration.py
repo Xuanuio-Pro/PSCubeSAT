@@ -1,5 +1,6 @@
 """Draft/publish class snapshots; only effective, enabled content reaches students."""
 
+from collections import Counter
 from copy import deepcopy
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -1283,6 +1284,18 @@ async def sync_classes_to_latest_course(
         item["updated_policies"] = refresh["updated_policies"]
         reports.append(item)
     return reports
+
+
+async def public_curriculum_summary(db):
+    version = await latest_published_course_version(db)
+    if not version:
+        return {"course_version_id": None, "labs": []}
+    labs, lessons = await course_data(db, version.id)
+    counts = Counter(item.lab_id for item in lessons)
+    return {
+        "course_version_id": version.id,
+        "labs": [{"id": lab.id, "lesson_count": counts.get(lab.id, 0)} for lab in labs],
+    }
 
 
 async def preview_curriculum(db):

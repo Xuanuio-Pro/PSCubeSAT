@@ -1,8 +1,4 @@
 import labWordmark from '../../assets/lab-ui/lab-wordmark.svg';
-import iconPlay from '../../assets/lab-ui/icon-play.svg';
-import iconBook from '../../assets/lab-ui/icon-book.svg';
-import iconGoal from '../../assets/lab-ui/icon-goal.svg';
-import iconCube from '../../assets/lab-ui/icon-cube-logo.svg';
 import iconArrow from '../../assets/lab-ui/icon-circle-arrow.svg';
 
 // Giao diện bài học theo Figma "LMS - LAB 0.x" và "Điều hướng", dùng cho mọi Lab.
@@ -10,26 +6,19 @@ import iconArrow from '../../assets/lab-ui/icon-circle-arrow.svg';
 const COMPONENTS_TITLE = 'Khám phá PTIT STEM CubeSAT';
 
 // Đầu mục trong thẻ nội dung cho các loại bài ngoài video / tài liệu / 3D.
-// Logo CubeSat xuất từ Figma bị ngược: flip để chữ S ở trên, A trái, T phải.
 const BODY_TABS = {
-  practice: { icon: iconCube, label: 'Bài thực hành', flip: true },
-  assembly: { icon: iconCube, label: 'Thực hành lắp ráp', flip: true },
-  quiz: { icon: iconGoal, label: 'Câu hỏi kiểm tra' },
-  summary: { icon: iconGoal, label: 'Tổng hợp' },
-  labtest: { icon: iconGoal, label: 'Lab Test' },
+  practice: { label: 'Bài thực hành' },
+  assembly: { label: 'Thực hành lắp ráp' },
+  quiz: { label: 'Câu hỏi kiểm tra' },
+  summary: { label: 'Tổng hợp' },
+  labtest: { label: 'Lab Test' },
 };
 
 const LESSON_KIND_LABELS = { video: 'Video', document: 'Tài liệu', practice: 'Thực hành', assembly: 'Thực hành lắp ráp', quiz: 'Câu hỏi', labtest: 'Lab Test', summary: 'Tổng hợp', components: 'Khám phá 3D' };
 
-// Tỉ lệ khung (rộng / cao) của từng icon SVG, để icon tô màu bằng CSS mask giữ đúng hình.
-const ICON_RATIO = new Map([[iconGoal, 145.918 / 145.401], [iconPlay, 98.6251 / 121.342], [iconBook, 130.715 / 88.0821], [iconCube, 127 / 144.088]]);
-
-// Đầu mục nằm trong thẻ, căn trái theo lề nội dung: icon (tô #094174 qua mask vì file SVG màu trắng) + tên mục.
-function Tab({ icon, label = '', flip = false }) {
-  const mask = `url("${icon}")`;
+// Đầu mục nằm trong thẻ, căn trái theo lề nội dung.
+function Tab({ label = '' }) {
   return <div className="fig-head">
-    <span className={`fig-head-icon${flip ? ' is-flipped' : ''}`} aria-hidden="true"
-      style={{ WebkitMaskImage: mask, maskImage: mask, aspectRatio: String(ICON_RATIO.get(icon) || 1) }} />
     {label && <h2 className="fig-head-label">{label}</h2>}
   </div>;
 }
@@ -85,30 +74,29 @@ export default function LabFigView({
     </section>}
 
     {goal && <section className="fig-card fig-card--soft fig-card--goal" aria-label="Mục tiêu bài học">
-      <Tab icon={iconGoal} label="Mục tiêu bài học" />
+      <Tab label="Mục tiêu bài học" />
       <div className="fig-surface fig-surface--note">{goal}</div>
     </section>}
     {noticeNode}
 
     {lockedNode && <section className="fig-card fig-card--body fig-card--locked" aria-label={cardLabel}>
-      <Tab icon={iconGoal} label="Bài học đang khóa" />
+      <Tab label="Bài học đang khóa" />
       <div className="fig-surface fig-surface--body">{lockedNode}</div>
     </section>}
 
     {content === 'video' && <section className="fig-card" aria-label={cardLabel}>
-      <Tab icon={iconPlay} label="Video bài giảng" />
+      <Tab label="Video bài giảng" />
       <div className="fig-surface fig-surface--video">{videoNode}</div>
     </section>}
     {content === 'document' && <section className="fig-card" aria-label={cardLabel}>
-      <Tab icon={iconBook} label="Tài liệu hướng dẫn" flip />
+      <Tab label="Tài liệu hướng dẫn" />
       <div className="fig-surface fig-surface--doc">{docNode}</div>
     </section>}
     {content === 'components' && <section className="fig-card fig-card--components" aria-label="Khám phá các phân hệ CubeSat">
-      <Tab icon={iconCube} flip />
       <div className="fig-components">{componentsNode}</div>
     </section>}
     {bodyTab && <section className={`fig-card fig-card--body fig-card--${lesson.type}`} aria-label={cardLabel}>
-      <Tab icon={bodyTab.icon} label={bodyTab.label} flip={Boolean(bodyTab.flip)} />
+      <Tab label={bodyTab.label} />
       <div className="fig-surface fig-surface--body">{bodyNode}</div>
     </section>}
 

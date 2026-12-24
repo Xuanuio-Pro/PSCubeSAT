@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { request, useAuth } from '../contexts/auth-api';
 import { ActionMenu, Notice, Pagination } from '../components/classes/LmsCommon';
+import MissionSelect from '../components/classes/MissionSelect';
 import { useLmsResource } from '../components/classes/use-lms-resource';
 import ConfirmDialog from '../components/classes/ConfirmDialog';
+import OrbitalGraticule from '../components/common/OrbitalGraticule';
 import { usePageTitle } from '../utils/page-title';
 
 const roleLabels = { admin: 'Quản trị viên', teacher: 'Giảng viên', user: 'Người dùng' };
@@ -29,10 +31,12 @@ export default function AdminUsersPage() {
   const query = new URLSearchParams({ page: String(page), ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) });
   const { data, loading, error, reload } = useLmsResource(`/api/admin/users?${query}`);
   const filter = (key, value) => { setFilters(current => ({ ...current, [key]: value })); setPage(1); setPending(null); };
+
   function copyIssued() {
     const text = issued.kind === 'link' ? issued.reset_url : issued.temporary_password;
     navigator.clipboard?.writeText(text).then(() => { setCopied(true); setCopyError(false); }, () => setCopyError(true));
   }
+
   async function save() {
     setBusy(true); setNotice({}); setIssued(null);
     try {
@@ -62,82 +66,189 @@ export default function AdminUsersPage() {
     } catch (failure) { setNotice({ error: failure.message }); }
     finally { setBusy(false); }
   }
-  return <div className="admin-page-shell">
-    <header className="admin-page-header">
-      <div>
-        <h1>Quản lý tài khoản</h1>
-      </div>
-      <button type="button" className="admin-primary-btn" onClick={reload}>Tải lại</button>
-    </header>
 
-    <section className="admin-panel admin-panel--compact">
-      <form className="admin-filter-grid" onSubmit={event => { event.preventDefault(); filter('search', search.trim()); }}>
-        <label>Tìm tài khoản<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Tên hoặc email" maxLength={200} /></label>
-        <label>Vai trò<select value={filters.role} onChange={event => filter('role', event.target.value)}><option value="">Tất cả vai trò</option>{Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>Trạng thái<select value={filters.status} onChange={event => filter('status', event.target.value)}><option value="">Tất cả trạng thái</option><option value="active">Hoạt động</option><option value="locked">Đã khóa</option></select></label>
-        <label>Cấp lại mật khẩu<select value={filters.pending_reset} onChange={event => filter('pending_reset', event.target.value)}><option value="">Tất cả</option><option value="true">Đang chờ cấp lại</option></select></label>
-        <button type="submit" className="admin-secondary-btn">Tìm kiếm</button>
-      </form>
-    </section>
+  return (
+    <div className="mc-page">
+      <header className="mc-hero">
+        <OrbitalGraticule />
+        <div className="mc-hero-copy">
+          <span className="pf-callsign">CUBESAT // QUẢN LÝ TÀI KHOẢN</span>
+          <h1>Quản lý tài khoản</h1>
+          <p>Phân quyền giảng viên, kiểm soát trạng thái truy cập và cấp lại mật khẩu an toàn.</p>
+        </div>
+        <div className="mc-hero-actions">
+          {data && (
+            <div className="mc-hero-stat">
+              <strong>{data.total}</strong>
+              <span>Tài khoản</span>
+            </div>
+          )}
+          <button type="button" className="pf-hero-cta" onClick={reload}>Tải lại</button>
+        </div>
+      </header>
 
-    <Notice {...notice} />
-    {pending && <ConfirmDialog
-      tone={pending.remove || pending.change?.status === 'locked' ? 'danger' : 'info'}
-      icon={pending.change?.status === 'locked' ? 'lock' : ''}
-      title={`${pending.label} tài khoản ${pending.user.email}?`}
-      message={confirmMessage(pending)}
-      confirmLabel={pending.remove ? 'Xóa tài khoản' : pending.change?.status === 'locked' ? 'Khóa tài khoản' : 'Xác nhận'}
-      onConfirm={() => { if (!busy) save(); }}
-      onCancel={() => { if (!busy) setPending(null); }}
-    />}
-    {issued && <ConfirmDialog
-      wide
-      locked
-      showClose
-      tone="info"
-      title={issued.kind === 'link' ? 'Liên kết đặt lại mật khẩu' : 'Mật khẩu tạm'}
-      message={issued.kind === 'link'
-        ? (issued.email_sent ? `Đã gửi email đặt lại mật khẩu tới ${issued.email}. Liên kết dự phòng:` : `Liên kết dùng một lần cho ${issued.email}:`)
-        : `Mật khẩu tạm của ${issued.email}:`}
-      confirmLabel={copied ? 'Đã sao chép' : issued.kind === 'link' ? 'Sao chép liên kết' : 'Sao chép'}
-      cancelLabel={null}
-      onConfirm={copyIssued}
-      onCancel={() => setIssued(null)}
-    >
-      <code className="confirm-code">{issued.kind === 'link' ? issued.reset_url : issued.temporary_password}</code>
-      <p className="confirm-note">{issued.kind === 'link'
-        ? (issued.email_sent
-          ? `Người dùng mở thư (kể cả mục Thư rác) để tự đặt mật khẩu mới trước ${new Date(issued.expires_at).toLocaleString('vi-VN')}. Chỉ gửi thủ công liên kết trên nếu họ không nhận được thư; liên kết chỉ dùng được 1 lần và không hiển thị lại.`
-          : `Gửi riêng liên kết này cho người dùng để tự đặt mật khẩu mới (hết hạn lúc ${new Date(issued.expires_at).toLocaleString('vi-VN')}). Liên kết chỉ dùng được 1 lần và không hiển thị lại.`)
-        : 'Gửi riêng cho người dùng và nhắc họ đổi mật khẩu trong trang Hồ sơ sau khi đăng nhập. Mật khẩu này sẽ không hiển thị lại.'}</p>
-      {copyError && <p className="confirm-note" role="alert">Không sao chép được. Hãy chọn và sao chép thủ công.</p>}
-    </ConfirmDialog>}
-    {loading ? <div className="admin-page-panel"><p role="status">Đang tải tài khoản…</p></div> : error ? <div className="admin-page-panel"><Notice error={error} /><button onClick={reload}>Thử lại</button></div> : <>
-      <section className="admin-panel">
-        <div className="lms-table-wrap admin-users-table"><table><caption className="sr-only">Danh sách tài khoản</caption><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-          <tbody>{data.items.map(user => <tr key={user.id}>
-            <td>
-              <strong>{user.full_name || 'Chưa có tên'}</strong>
-              <span className="lms-secondary">{user.email}</span>
-              {user.pending_password_reset && <span className="admin-reset-badge">Đang chờ cấp lại mật khẩu</span>}
-            </td>
-            <td data-label="Vai trò">{roleLabels[user.role]}</td><td data-label="Trạng thái"><span className={`lms-status ${user.status}`}>{user.status === 'active' ? 'Hoạt động' : 'Đã khóa'}</span></td>
-            <td data-label="Thao tác"><div className="lms-actions">
-              {user.id === currentUser?.id && <span className="lms-secondary">Tài khoản của bạn</span>}
-              {user.role === 'admin' && user.id !== currentUser?.id && <span className="lms-secondary">Tài khoản quản trị</span>}
-              {user.role !== 'admin' && <button disabled={busy} onClick={() => { setNotice({}); setPending({ user, change: { role: user.role === 'teacher' ? 'user' : 'teacher' }, label: user.role === 'teacher' ? 'Thu hồi quyền giảng viên của' : 'Cấp quyền giảng viên cho' }); }}>{user.role === 'teacher' ? 'Thu hồi quyền GV' : 'Cấp quyền GV'}</button>}
-              {/* Nobody can lock themselves out: the own row has no lock action (the server refuses it too). */}
-              {user.id !== currentUser?.id && <ActionMenu label={`Thao tác khác cho ${user.email}`} disabled={busy} items={[
-                { label: user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa tài khoản', onSelect: () => { setNotice({}); setPending({ user, change: { status: user.status === 'active' ? 'locked' : 'active' }, label: user.status === 'active' ? 'Khóa' : 'Mở khóa' }); } },
-                user.role !== 'admin' && { label: 'Cấp link đặt lại mật khẩu', onSelect: () => { setNotice({}); setIssued(null); setPending({ user, resetLink: true, label: 'Cấp link đặt lại mật khẩu cho' }); } },
-                user.role !== 'admin' && { label: 'Cấp mật khẩu tạm', onSelect: () => { setNotice({}); setIssued(null); setPending({ user, reset: true, label: 'Cấp mật khẩu tạm cho' }); } },
-                user.role !== 'admin' && { label: 'Xóa tài khoản', danger: true, onSelect: () => { setNotice({}); setIssued(null); setPending({ user, remove: true, label: 'Xóa' }); } },
-              ]} />}
-            </div></td>
-          </tr>)}</tbody></table></div>
-        {!data.items.length && <p className="admin-empty">Không có tài khoản phù hợp. Hãy thử tên, email hoặc bộ lọc khác.</p>}
-        <Pagination page={page} total={data.total} onChange={setPage} disabled={busy} />
+      <section className="pf-panel mc-filter-panel">
+        <div className="pf-panel-head mc-panel-head--tight">
+          <div>
+            <span className="pf-panel-kicker">BỘ LỌC TÌM KIẾM</span>
+            <h2>Tra cứu người dùng</h2>
+          </div>
+        </div>
+        <form className="mc-filter-grid" onSubmit={event => { event.preventDefault(); filter('search', search.trim()); }}>
+          <label>
+            <span>Tìm tài khoản</span>
+            <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Tên hoặc email" maxLength={200} />
+          </label>
+          <label>
+            <span>Vai trò</span>
+            <MissionSelect
+              value={filters.role}
+              onChange={value => filter('role', value)}
+              options={[
+                { value: '', label: 'Tất cả vai trò' },
+                { value: 'admin', label: 'Quản trị viên', tone: 'admin' },
+                { value: 'teacher', label: 'Giảng viên', tone: 'draft' },
+                { value: 'user', label: 'Người dùng' },
+              ]}
+            />
+          </label>
+          <label>
+            <span>Trạng thái</span>
+            <MissionSelect
+              value={filters.status}
+              onChange={value => filter('status', value)}
+              options={[
+                { value: '', label: 'Tất cả trạng thái' },
+                { value: 'active', label: 'Hoạt động', tone: 'active' },
+                { value: 'locked', label: 'Đã khóa', tone: 'locked' },
+              ]}
+            />
+          </label>
+          <label>
+            <span>Cấp lại mật khẩu</span>
+            <MissionSelect
+              value={filters.pending_reset}
+              onChange={value => filter('pending_reset', value)}
+              options={[
+                { value: '', label: 'Tất cả' },
+                { value: 'true', label: 'Đang chờ cấp lại', tone: 'draft' },
+              ]}
+            />
+          </label>
+          <button type="submit" className="pf-primary-btn">Tìm kiếm</button>
+        </form>
       </section>
-    </>}
-  </div>;
+
+      <Notice {...notice} />
+
+      {pending && (
+        <ConfirmDialog
+          tone={pending.remove || pending.change?.status === 'locked' ? 'danger' : 'info'}
+          icon={pending.change?.status === 'locked' ? 'lock' : ''}
+          title={`${pending.label} tài khoản ${pending.user.email}?`}
+          message={confirmMessage(pending)}
+          confirmLabel={pending.remove ? 'Xóa tài khoản' : pending.change?.status === 'locked' ? 'Khóa tài khoản' : 'Xác nhận'}
+          onConfirm={() => { if (!busy) save(); }}
+          onCancel={() => { if (!busy) setPending(null); }}
+        />
+      )}
+
+      {issued && (
+        <ConfirmDialog
+          wide
+          locked
+          showClose
+          tone="info"
+          title={issued.kind === 'link' ? 'Liên kết đặt lại mật khẩu' : 'Mật khẩu tạm'}
+          message={issued.kind === 'link'
+            ? (issued.email_sent ? `Đã gửi email đặt lại mật khẩu tới ${issued.email}. Liên kết dự phòng:` : `Liên kết dùng một lần cho ${issued.email}:`)
+            : `Mật khẩu tạm của ${issued.email}:`}
+          confirmLabel={copied ? 'Đã sao chép' : issued.kind === 'link' ? 'Sao chép liên kết' : 'Sao chép'}
+          cancelLabel={null}
+          onConfirm={copyIssued}
+          onCancel={() => setIssued(null)}
+        >
+          <code className="confirm-code">{issued.kind === 'link' ? issued.reset_url : issued.temporary_password}</code>
+          <p className="confirm-note">{issued.kind === 'link'
+            ? (issued.email_sent
+              ? `Người dùng mở thư (kể cả mục Thư rác) để tự đặt mật khẩu mới trước ${new Date(issued.expires_at).toLocaleString('vi-VN')}. Chỉ gửi thủ công liên kết trên nếu họ không nhận được thư; liên kết chỉ dùng được 1 lần và không hiển thị lại.`
+              : `Gửi riêng liên kết này cho người dùng để tự đặt mật khẩu mới (hết hạn lúc ${new Date(issued.expires_at).toLocaleString('vi-VN')}). Liên kết chỉ dùng được 1 lần và không hiển thị lại.`)
+            : 'Gửi riêng cho người dùng và nhắc họ đổi mật khẩu trong trang Hồ sơ sau khi đăng nhập. Mật khẩu này sẽ không hiển thị lại.'}</p>
+          {copyError && <p className="confirm-note" role="alert">Không sao chép được. Hãy chọn và sao chép thủ công.</p>}
+        </ConfirmDialog>
+      )}
+
+      {loading ? (
+        <div className="pf-panel"><p className="pf-empty-note" role="status">Đang tải tài khoản…</p></div>
+      ) : error ? (
+        <div className="pf-panel"><Notice error={error} /><button type="button" className="pf-primary-btn" onClick={reload}>Thử lại</button></div>
+      ) : (
+        <section className="pf-panel">
+          <div className="pf-panel-head">
+            <div>
+              <span className="pf-panel-kicker">DANH SÁCH TÀI KHOẢN</span>
+              <h2>Tài khoản hệ thống</h2>
+            </div>
+            <span className="pf-count-chip">{data.total} tài khoản</span>
+          </div>
+
+          <div className="mc-table-wrap admin-users-table">
+            <table>
+              <caption className="sr-only">Danh sách tài khoản</caption>
+              <thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                {data.items.map(user => (
+                  <tr key={user.id}>
+                    <td>
+                      <div className="mc-user-cell">
+                        <span className="mc-user-avatar" aria-hidden="true">{(user.full_name || user.email || '?')[0].toUpperCase()}</span>
+                        <div className="mc-user-meta">
+                          <strong>{user.full_name || 'Chưa có tên'}</strong>
+                          <span className="mc-table-sub">{user.email}</span>
+                          {user.pending_password_reset && <span className="admin-reset-badge">Đang chờ cấp lại mật khẩu</span>}
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Vai trò"><span className={`mc-role-pill is-${user.role}`}>{roleLabels[user.role]}</span></td>
+                    <td data-label="Trạng thái"><span className={`mc-pill is-${user.status}`}>{user.status === 'active' ? 'Hoạt động' : 'Đã khóa'}</span></td>
+                    <td data-label="Thao tác">
+                      <div className="lms-actions">
+                        {user.id === currentUser?.id && <span className="mc-table-sub">Tài khoản của bạn</span>}
+                        {user.role === 'admin' && user.id !== currentUser?.id && <span className="mc-table-sub">Tài khoản quản trị</span>}
+                        {user.role !== 'admin' && (
+                          <button
+                            type="button"
+                            className="mc-action-btn"
+                            disabled={busy}
+                            onClick={() => { setNotice({}); setPending({ user, change: { role: user.role === 'teacher' ? 'user' : 'teacher' }, label: user.role === 'teacher' ? 'Thu hồi quyền giảng viên của' : 'Cấp quyền giảng viên cho' }); }}
+                          >
+                            {user.role === 'teacher' ? 'Thu hồi quyền GV' : 'Cấp quyền GV'}
+                          </button>
+                        )}
+                        {/* Nobody can lock themselves out: the own row has no lock action (the server refuses it too). */}
+                        {user.id !== currentUser?.id && (
+                          <ActionMenu
+                            label={`Thao tác khác cho ${user.email}`}
+                            disabled={busy}
+                            items={[
+                              { label: user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa tài khoản', onSelect: () => { setNotice({}); setPending({ user, change: { status: user.status === 'active' ? 'locked' : 'active' }, label: user.status === 'active' ? 'Khóa' : 'Mở khóa' }); } },
+                              user.role !== 'admin' && { label: 'Cấp link đặt lại mật khẩu', onSelect: () => { setNotice({}); setIssued(null); setPending({ user, resetLink: true, label: 'Cấp link đặt lại mật khẩu cho' }); } },
+                              user.role !== 'admin' && { label: 'Cấp mật khẩu tạm', onSelect: () => { setNotice({}); setIssued(null); setPending({ user, reset: true, label: 'Cấp mật khẩu tạm cho' }); } },
+                              user.role !== 'admin' && { label: 'Xóa tài khoản', danger: true, onSelect: () => { setNotice({}); setIssued(null); setPending({ user, remove: true, label: 'Xóa' }); } },
+                            ]}
+                          />
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!data.items.length && <div className="pf-empty-box">Không có tài khoản phù hợp. Hãy thử tên, email hoặc bộ lọc khác.</div>}
+          <Pagination page={page} total={data.total} onChange={setPage} disabled={busy} />
+        </section>
+      )}
+    </div>
+  );
 }

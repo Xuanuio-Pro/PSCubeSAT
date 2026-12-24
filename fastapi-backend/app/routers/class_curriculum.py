@@ -99,6 +99,11 @@ async def upgrade_course_version(
     return {**config, "upgrade": info}
 
 
+@public_router.get("/api/curriculum/public/summary")
+async def public_summary(db: AsyncSession = Depends(get_db)):
+    return await service.public_curriculum_summary(db)
+
+
 @public_router.get("/api/curriculum/preview")
 async def preview(db: AsyncSession = Depends(get_db)):
     curriculum = await service.preview_curriculum(db)

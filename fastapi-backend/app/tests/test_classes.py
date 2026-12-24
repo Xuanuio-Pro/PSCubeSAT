@@ -244,6 +244,7 @@ class ClassAPITests(unittest.IsolatedAsyncioTestCase):
             "/api/admin/signup/status",
             "/api/admin/login",
             "/api/curriculum/preview",
+            "/api/curriculum/public/summary",
         }
         tested = []
         routes = []

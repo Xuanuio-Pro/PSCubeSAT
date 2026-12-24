@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/common/AuthLayout';
+import AuthFieldError from '../components/common/AuthFieldError';
 import PasswordInput from '../components/common/PasswordInput';
 import { request, useAuth } from '../contexts/auth-api';
 import { usePageTitle } from '../utils/page-title';
@@ -43,16 +44,16 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <AuthLayout variant="admin">
-      <div className="admin-auth-header">
+    <AuthLayout mode="admin-login">
+      <header className="auth-fig-head">
         <h1 className="auth-title">Đăng nhập quản trị</h1>
-        <p className="auth-subtitle">Truy cập tổng quan lớp học, tài khoản và báo cáo hệ thống.</p>
-      </div>
+        <p className="auth-subtitle">Truy cập tổng quan lớp học, tài khoản và báo cáo hệ thống</p>
+      </header>
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="auth-field">
           <label htmlFor="admin-email">Email quản trị</label>
-          <div className="auth-input-wrap">
+          <div className={`auth-input-wrap ${error ? 'has-error' : ''}`}>
             <input
               id="admin-email"
               type="email"
@@ -81,6 +82,7 @@ export default function AdminLoginPage() {
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'admin-login-error' : undefined}
           />
+          {error && <AuthFieldError id="admin-login-error">{error}</AuthFieldError>}
         </div>
 
         <div className="auth-row-between">
@@ -90,16 +92,20 @@ export default function AdminLoginPage() {
           </Link>
         </div>
 
-        {error && <div id="admin-login-error" className="auth-error-text" role="alert">{error}</div>}
-
         <button type="submit" className="auth-submit-btn" disabled={submitting}>
-          {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
+          {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </button>
       </form>
 
-      {signupOpen && <p className="auth-footer-text">
-        Hệ thống chưa có quản trị viên? <Link to="/admin/signup">Tạo tài khoản quản trị đầu tiên</Link>
-      </p>}
+      {signupOpen ? (
+        <p className="auth-footer-text">
+          Hệ thống chưa có quản trị viên? <Link to="/admin/signup">Tạo tài khoản quản trị đầu tiên</Link>
+        </p>
+      ) : (
+        <p className="auth-footer-text">
+          Không phải quản trị viên? <Link to="/login">Đăng nhập học viên</Link>
+        </p>
+      )}
     </AuthLayout>
   );
 }

@@ -33,7 +33,6 @@ export default function ComponentViewer() {
             </span>
             <span className="fig-comp-label">
               <strong>{comp.name.split('—')[0].trim()}</strong>
-              <small style={/** @type {import('react').CSSProperties} */ ({ '--chars': comp.role.length })}>{comp.role}</small>
             </span>
           </button>
         ))}
@@ -41,23 +40,25 @@ export default function ComponentViewer() {
 
       {selected && (
         <article className="component-detail animate-fadeInUp">
-          <header className="component-detail-header">
-            <span className="component-detail-icon" aria-hidden="true">{selected.icon}</span>
-            <div><h2>{selected.name}</h2><p>{selected.role}</p></div>
-          </header>
-          <p className="component-detail-description">{selected.description}</p>
-          <h3>Thông số kỹ thuật</h3>
-          <div className="component-spec-scroll">
-            <table>
-            <tbody>
-              {selected.specs.map((spec, i) => (
-                <tr key={i}>
-                  <th scope="row">{spec.label}</th>
-                  <td>{spec.value}</td>
-                </tr>
-              ))}
-            </tbody>
-            </table>
+          <div className="component-detail-inner">
+            <header className="component-detail-header">
+              <span className="component-detail-icon" aria-hidden="true">{selected.icon}</span>
+              <div><h2>{selected.name}</h2><p>{selected.role}</p></div>
+            </header>
+            <p className="component-detail-description">{selected.description}</p>
+            <h3>Thông số kỹ thuật</h3>
+            <div className="component-spec-scroll">
+              <table>
+                <tbody>
+                  {selected.specs.map((spec, i) => (
+                    <tr key={i}>
+                      <th scope="row">{spec.label}</th>
+                      <td>{spec.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </article>
       )}

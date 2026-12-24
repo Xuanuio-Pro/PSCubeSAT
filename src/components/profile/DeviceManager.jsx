@@ -49,77 +49,75 @@ export default function DeviceManager() {
     }
   }
 
-  const statusColor = { online: 'var(--accent-green)', offline: 'var(--text-muted)', sleep: 'var(--accent-orange)', error: 'var(--accent-red)' };
-
   return (
-    <div className="card">
-      <div className="card-header">Quản lý thiết bị</div>
-      <div className="card-body">
-        {error && <div className="auth-error-text" style={{ marginBottom: '16px' }}>⚠ {error}</div>}
-
-        {newSecret && (
-          <div style={{
-            marginBottom: '20px', padding: '16px', borderRadius: '12px',
-            background: 'var(--brand-primary-light)', border: '1px solid var(--brand-primary)',
-          }}>
-            <div style={{ fontWeight: 700, marginBottom: '8px' }}>✅ Đã tạo thiết bị "{newSecret.device_name}"</div>
-            <div style={{ fontSize: '0.875rem', fontFamily: 'var(--font-mono)', lineHeight: 1.8 }}>
-              UID: {newSecret.device_uid}<br />
-              MQTT username: {newSecret.mqtt_username}<br />
-              Secret: {newSecret.device_secret}
-            </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px' }}>
-              Lưu lại secret này ngay — sẽ không hiển thị lại lần sau.
-            </div>
-          </div>
-        )}
-
-        <form onSubmit={handleCreate} style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
-          <input
-            type="text"
-            placeholder="Tên thiết bị mới (vd: CubeSat của tôi)"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            style={{
-              flex: 1, height: '40px', padding: '0 12px', borderRadius: '8px',
-              border: '1px solid var(--border-strong)', fontSize: '0.9rem',
-            }}
-          />
-          <button type="submit" className="btn btn-primary btn-sm" disabled={creating}>
-            {creating ? 'Đang tạo...' : '+ Thêm thiết bị'}
-          </button>
-        </form>
-
-        {loading ? (
-          <div style={{ color: 'var(--text-muted)' }}>Đang tải danh sách thiết bị...</div>
-        ) : devices.length === 0 ? (
-          <div style={{ color: 'var(--text-muted)' }}>Bạn chưa có thiết bị nào.</div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {devices.map((d) => (
-              <div key={d.device_uid} style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--border-subtle)',
-              }}>
-                <div>
-                  <div style={{ fontWeight: 600 }}>{d.device_name}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                    {d.device_uid}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: statusColor[d.status] || 'var(--text-muted)' }}>
-                    ● {d.status}
-                  </span>
-                  <button className="btn btn-outline btn-sm" onClick={() => handleDelete(d.device_uid)}>
-                    Xoá
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+    <section className="pf-panel" aria-labelledby="pf-devices-heading">
+      <div className="pf-panel-head">
+        <div>
+          <span className="pf-panel-kicker">PHẦN CỨNG &amp; MQTT</span>
+          <h2 id="pf-devices-heading">Quản lý thiết bị</h2>
+        </div>
+        <span className="pf-count-chip">{devices.length} thiết bị</span>
       </div>
-    </div>
+
+      {error && <div className="pf-alert pf-alert--error" role="alert">⚠ {error}</div>}
+
+      {newSecret && (
+        <div className="pf-secret-vault" role="status">
+          <div className="pf-secret-title">Đã tạo thiết bị “{newSecret.device_name}”</div>
+          <div className="pf-secret-code">
+            <div><span>UID</span><strong>{newSecret.device_uid}</strong></div>
+            <div><span>MQTT</span><strong>{newSecret.mqtt_username}</strong></div>
+            <div><span>Secret</span><strong>{newSecret.device_secret}</strong></div>
+          </div>
+          <p className="pf-secret-note">Lưu lại secret này ngay — sẽ không hiển thị lại lần sau.</p>
+        </div>
+      )}
+
+      <form onSubmit={handleCreate} className="pf-device-form">
+        <input
+          type="text"
+          placeholder="Tên thiết bị mới (vd: CubeSat của tôi)"
+          aria-label="Tên thiết bị mới"
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+        />
+        <button type="submit" className="pf-primary-btn" disabled={creating}>
+          {creating ? 'Đang tạo...' : (
+            <>
+              <svg className="pf-plus-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M7 2.5v9M2.5 7h9" />
+              </svg>
+              <span>Thêm</span>
+            </>
+          )}
+        </button>
+      </form>
+
+      {loading ? (
+        <div className="pf-empty-note">Đang tải danh sách thiết bị...</div>
+      ) : devices.length === 0 ? (
+        <div className="pf-empty-box">Bạn chưa có thiết bị nào. Đăng ký thiết bị CubeSat đầu tiên ở phía trên.</div>
+      ) : (
+        <div className="pf-device-list">
+          {devices.map((d) => (
+            <div key={d.device_uid} className="pf-device-row">
+              <div className="pf-device-info">
+                <div className="pf-device-name">{d.device_name}</div>
+                <div className="pf-device-uid">{d.device_uid}</div>
+              </div>
+              <div className="pf-device-actions">
+                <span className={`pf-device-status is-${d.status || 'offline'}`}>
+                  <span className="pf-device-dot" aria-hidden="true" />
+                  {d.status || 'offline'}
+                </span>
+                <button type="button" className="pf-ghost-danger" onClick={() => handleDelete(d.device_uid)}>
+                  Xoá
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

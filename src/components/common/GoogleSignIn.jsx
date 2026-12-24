@@ -40,7 +40,7 @@ export default function GoogleSignIn({ signup = false, remember = true }) {
     request('/api/auth/google/config').then(async ({ client_id: clientId }) => {
       if (!active) return;
       if (!clientId) {
-        setStatus('Đăng nhập Google chưa được bật.');
+        setStatus(signup ? 'Đăng ký bằng Google chưa được bật' : 'Đăng nhập Google chưa được bật.');
         return;
       }
       await loadGoogle();

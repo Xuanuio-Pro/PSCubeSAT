@@ -42,8 +42,13 @@ export function MessageIcon({ size = 18, ...props }) {
   );
 }
 
-export function UserIcon({ size = 16, ...props }) {
-  return <StrokeIcon size={size} {...props}><circle cx="12" cy="8" r="4" /><path d="M20 21a8 8 0 0 0-16 0" /></StrokeIcon>;
+export function UserIcon({ size = 18, strokeWidth = 1.85, ...props }) {
+  return (
+    <StrokeIcon size={size} strokeWidth={strokeWidth} {...props}>
+      <circle cx="12" cy="7.2" r="3.4" />
+      <rect x="5.5" y="13.4" width="13" height="6.8" rx="3.4" />
+    </StrokeIcon>
+  );
 }
 
 export function ChevronDownIcon({ size = 12, ...props }) {
@@ -76,4 +81,14 @@ export function MenuIcon({ size = 20, ...props }) {
 
 export function CloseIcon({ size = 20, ...props }) {
   return <StrokeIcon size={size} {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></StrokeIcon>;
+}
+
+export function ForeignIcon({ size = 18, ...props }) {
+  return (
+    <StrokeIcon size={size} strokeWidth={1.9} {...props}>
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h5" />
+    </StrokeIcon>
+  );
 }
